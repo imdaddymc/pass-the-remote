@@ -1,3 +1,5 @@
+**v1.1:** the selected game's full description now scrolls into view on the home screen.
+
 Seven turn-based party games for 2 to 10 players on one TV with one remote. Fully offline.
 
 **Downloads**

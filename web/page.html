@@ -70,7 +70,13 @@ p{margin:0}
 .tile .art{flex:1;min-height:3rem;display:flex;align-items:center;justify-content:center}
 .tile .art svg{height:100%;max-height:6rem;width:auto;max-width:100%}
 .tile h3{font-size:1.35rem}
-.tile p{color:var(--muted);font-size:.8rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .desc{color:var(--muted);font-size:.8rem;line-height:1.3;height:2.6em;overflow:hidden;flex:none}
+.tile .desc-in{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* selected tile: show the whole description, scrolling it slowly up and back when it is longer than two lines */
+.tile.is-focus .desc{color:var(--ink)}
+.tile.is-focus .desc-in{display:block;-webkit-line-clamp:unset;overflow:visible;animation:descScroll var(--dur,6s) ease-in-out .6s infinite alternate}
+@keyframes descScroll{0%,12%{transform:translateY(0)}88%,100%{transform:translateY(var(--dy,0px))}}
+@media (prefers-reduced-motion:reduce){.tile.is-focus .desc{height:auto}}
 .tile .meta{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--focus);font-weight:700}
 .tile.is-focus{background:var(--panel-2)}
 
@@ -396,7 +402,8 @@ const app=document.getElementById('app'),modalRoot=document.getElementById('moda
 let focused=null,current=null,modal=null;
 function scope(){return modal?modal.el:app}
 function focusables(){return [...scope().querySelectorAll('.f')].filter(el=>el.offsetParent!==null||el.getClientRects().length)}
-function setFocus(el){if(focused)focused.classList.remove('is-focus');focused=el||null;if(focused){focused.classList.add('is-focus');try{if(document.body.scrollHeight>innerHeight+2)focused.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
+function fitDesc(el){const box=el.querySelector('.desc'),inner=el.querySelector('.desc-in');if(!box||!inner)return;const dy=Math.min(0,box.clientHeight-inner.scrollHeight);inner.style.setProperty('--dy',dy+'px');inner.style.setProperty('--dur',Math.max(3,-dy/14)+'s');if(!dy)inner.style.animation='none';else inner.style.animation=''}
+function setFocus(el){if(focused)focused.classList.remove('is-focus');focused=el||null;if(focused){focused.classList.add('is-focus');if(focused.classList.contains('tile'))fitDesc(focused);try{if(document.body.scrollHeight>innerHeight+2)focused.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
 function focusFirst(){const l=focusables();setFocus(l.find(e=>e.dataset.autofocus)||l[0]||null)}
 function paused(){return !!modal}
 function go(screen){if(current&&current.leave)current.leave();closeModal(true);current=screen;focused=null;app.replaceChildren();screen.render(app);if(!focused||!document.body.contains(focused))focusFirst()}
@@ -650,8 +657,8 @@ const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes];
 
 /* ================= SCREENS ================= */
 function Home(focusId){return {render(root){const ps=roster();
-  const tiles=GAMES.map(g=>{const t=btn([h('div',{class:'art',html:g.art}),h('div',{class:'meta'},g.meta),h('h3',null,g.name),h('p',null,g.blurb)],()=>go(Setup(g)),'tile',g.id===focusId);return t});
-  tiles.push(btn([h('div',{class:'art',html:ART.dice}),h('div',{class:'meta'},'Can’t decide?'),h('h3',null,'Surprise me'),h('p',null,'Roll for a random game.')],()=>{const g=GAMES[Math.floor(Math.random()*GAMES.length)];sfx.good();go(Setup(g))},'tile'));
+  const tiles=GAMES.map(g=>{const t=btn([h('div',{class:'art',html:g.art}),h('div',{class:'meta'},g.meta),h('h3',null,g.name),h('p',{class:'desc'},h('span',{class:'desc-in'},g.blurb))],()=>go(Setup(g)),'tile',g.id===focusId);return t});
+  tiles.push(btn([h('div',{class:'art',html:ART.dice}),h('div',{class:'meta'},'Can’t decide?'),h('h3',null,'Surprise me'),h('p',{class:'desc'},h('span',{class:'desc-in'},'Roll for a random game.'))],()=>{const g=GAMES[Math.floor(Math.random()*GAMES.length)];sfx.good();go(Setup(g))},'tile'));
   if(!focusId)tiles[0].dataset.autofocus='1';
   const soundBtn=btn(muted?'Sound: off':'Sound: on',()=>{muted=!muted;store.set('muted',muted);soundBtn.textContent=muted?'Sound: off':'Sound: on';sfx.tick()},'btn ghost');
   const fsBtn=btn('Full screen',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},'btn ghost');
