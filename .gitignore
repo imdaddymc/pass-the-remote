@@ -1,0 +1,8 @@
+# signing key: never commit
+keys/
+*.pem
+*.jks
+*.keystore
+build/
+dist/
+android/app/assets/
