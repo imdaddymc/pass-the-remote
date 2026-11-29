@@ -6,7 +6,7 @@ Game night on one TV with one remote. Seven turn-based party games for 2 to 10 p
 
 ![Home screen](docs/home.png)
 
-**[Download the latest release](../../releases/latest)**
+**[Download the latest release](../../releases/latest)** (direct links: [APK](downloads/pass-the-remote.apk?raw=1), [HTML](downloads/pass-the-remote.html?raw=1))
 - `pass-the-remote.apk` for Google TV / Android TV
 - `pass-the-remote.html` for any browser: a TV-connected laptop, a smart TV browser, or a cast tab
 
