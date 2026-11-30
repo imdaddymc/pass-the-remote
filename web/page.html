@@ -233,6 +233,28 @@ p{margin:0}
 .box{position:absolute;display:grid;place-items:center;font-family:var(--display);font-weight:800;color:var(--dark-ink);border-radius:.3rem;transition:background .3s;z-index:1}
 .box.own{background:var(--pc)}
 
+/* splash */
+.splash{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;background:radial-gradient(circle at 50% 42%, #2d2660 0%, transparent 58%)}
+.splash-logo svg{width:8rem;height:8rem;display:block;animation:splashIn .8s cubic-bezier(.2,.8,.25,1.25) both}
+.splash-title{font-size:4.4rem;letter-spacing:-.01em;animation:splashUp .6s .25s ease-out both}
+.splash-title span{color:var(--focus)}
+.splash-dots{display:flex;gap:.8rem;animation:splashUp .6s .45s ease-out both}
+.splash-dots i{width:1rem;height:1rem;border-radius:50%;animation:dotBounce .55s ease-in-out infinite alternate}
+.splash-tag{color:var(--muted);font-size:1.1rem;animation:splashUp .6s .6s ease-out both}
+.splash-ver{color:var(--muted);opacity:.7;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;position:absolute;bottom:max(4vh,16px)}
+@keyframes splashIn{from{transform:scale(.3) rotate(-14deg);opacity:0}}
+@keyframes splashUp{from{transform:translateY(1.2rem);opacity:0}}
+@keyframes dotBounce{to{transform:translateY(-.55rem)}}
+/* updates */
+.upd{width:min(100%,46rem);display:flex;flex-direction:column;gap:.7rem}
+.upd-title{font-size:2.1rem}
+.kvs{display:flex;flex-direction:column;background:var(--panel);border-radius:.8rem;padding:.3rem 1.2rem}
+.kv{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--panel-2)}
+.kv:last-child{border-bottom:0}
+.notes{white-space:pre-line;color:var(--muted);font-size:.9rem;line-height:1.35;max-height:4.8rem;overflow:hidden;background:var(--panel);border-radius:.7rem;padding:.7rem 1rem}
+.url{font-family:var(--display);font-weight:700;font-size:1.2rem;user-select:all;word-break:break-all}
+.badge{background:var(--bad);color:var(--dark-ink);border-radius:99px;font-size:.7rem;padding:.05rem .5rem;font-weight:700;margin-left:.2rem}
+a.btn{text-decoration:none}
 @media (max-width:760px){
   body{overflow:auto}
   .stage{height:auto;min-height:100%}
@@ -655,16 +677,84 @@ const boxes={id:'boxes',name:'Box Grab',meta:'2–10 players',art:ART.boxes,
 
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes];
 
+/* ================= UPDATES ================= */
+const APP_VERSION='__APP_VERSION__'.indexOf('__')===0?'dev':'__APP_VERSION__';
+const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
+const IS_APP=!!window.PTRNative;
+let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
+function vnum(v){return String(v||'').replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0)}
+function newer(a,b){const x=vnum(a),y=vnum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false}
+function updateAvailable(){return !!(upd.latest&&APP_VERSION!=='dev'&&newer(upd.latest.tag,APP_VERSION))}
+function dueCheck(){return upd.auto&&Date.now()-upd.last>DAY}
+function cleanNotes(t){return String(t||'').replace(/\r/g,'').replace(/[*_`#>]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,500)}
+let checking=null;
+function checkUpdates(){if(checking)return checking;
+ checking=(async()=>{const ctl=window.AbortController?new AbortController():null;const timer=setTimeout(()=>{if(ctl)ctl.abort()},10000);
+  try{const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{signal:ctl?ctl.signal:undefined,headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+   if(!r.ok)throw new Error('GitHub answered '+r.status);const d=await r.json();const asset=ext=>{const a=(d.assets||[]).find(x=>String(x.name).endsWith(ext));return a?a.browser_download_url:''};
+   upd.latest={tag:String(d.tag_name||''),notes:cleanNotes(d.body),url:String(d.html_url||RELEASES_PAGE),apk:asset('.apk'),html:asset('.html')};upd.last=Date.now();upd.err='';store.set('upd',upd);return true}
+  catch(e){upd.err=navigator.onLine===false?'This TV is offline.':'Couldn’t reach GitHub. Check the internet connection.';return false}
+  finally{clearTimeout(timer);checking=null}})();
+ return checking}
+function vlabel(tag){return String(tag||'').replace(/^v/i,'')}
+function notesEl(L){return L&&L.notes?h('div',{class:'notes'},L.notes):null}
+function linkBtn(label,url){const a=h('a',{class:'f btn primary',href:url,target:'_blank',rel:'noopener'},label);a.onmouseenter=()=>setFocus(a);return a}
+function promptUpdate(){const L=upd.latest;
+ openModal(m=>m.append(h('div',{class:'eyebrow'},'Update available'),h('h2',null,'Version '+vlabel(L.tag)+' is ready'),
+  h('p',{class:'muted'},'You have version '+APP_VERSION+'. Players, names and stars are kept when you update.'),notesEl(L),
+  h('div',{class:'row'},btn('Update now',startUpdate,'btn primary',true),btn('Not now',()=>closeModal(),'btn'))))}
+function startUpdate(){const L=upd.latest;if(!L)return;
+ if(IS_APP&&L.apk){let poll=0;const bar=h('i',{style:'width:0%'}),msg=h('p',{class:'muted'},'Starting the download…'),title=h('h2',null,'Downloading the update');
+  const stop=()=>{clearInterval(poll);closeModal()};
+  try{window.PTRNative.install(L.apk)}catch(e){}
+  openModal(m=>m.append(h('div',{class:'eyebrow'},'Updating to version '+vlabel(L.tag)),title,h('div',{class:'timer'},bar),msg,h('div',{class:'row'},btn('Hide',stop,'btn',true))),{onBack:stop});
+  poll=setInterval(()=>{let s='';try{s=String(window.PTRNative.getStatus())}catch(e){}
+   if(s.indexOf('download:')===0){const p=parseInt(s.slice(9),10)||0;bar.style.width=p+'%';msg.textContent=p+'% downloaded'}
+   else if(s==='installing'){bar.style.width='100%';title.textContent='Installing';msg.textContent='Getting the update ready…'}
+   else if(s==='confirm'){bar.style.width='100%';title.textContent='Almost done';msg.textContent='Choose Update (or Install) on the screen that opens. The first time, Android may ask you to allow Pass the Remote to install apps: turn that on, then press Back.'}
+   else if(s==='done'){title.textContent='Updated';msg.textContent='The app will restart on the new version.';clearInterval(poll)}
+   else if(s.indexOf('error:')===0){clearInterval(poll);title.textContent='The update didn’t finish';msg.textContent=s.slice(6)+' You can try again from Updates.'}},400);
+  return}
+ openModal(m=>m.append(h('div',{class:'eyebrow'},'Update available'),h('h2',null,'Get version '+vlabel(L.tag)),
+  h('p',null,'Download the new version from GitHub:'),h('p',{class:'url'},'github.com/'+REPO+'/releases'),notesEl(L),
+  h('div',{class:'row'},linkBtn('Open the download page',L.url||RELEASES_PAGE),btn('Close',()=>closeModal(),'btn'))))}
+
+function Updates(){let body,state='';return {isUpdates:true,render(root){body=h('div',{class:'upd'});
+  root.append(h('div',{class:'stage'},h('header',{class:'bar'},btn('◀ All games',()=>go(Home('updates')),'btn ghost'),h('div',{class:'bar-title'},'Updates')),
+   h('div',{class:'game-body'},body),legend([['▲ ▼','Move'],['◀ ▶','Change setting'],['OK','Select'],['BACK','All games']])));draw()},
+  onBack(){go(Home('updates'))}};
+ function draw(){const L=upd.latest,avail=updateAvailable();
+  const headline=state==='checking'?'Checking GitHub…':avail?'Version '+vlabel(L.tag)+' is available':state==='failed'?'Couldn’t check for updates':L?'You’re up to date':'Not checked yet';
+  const sub=state==='failed'?upd.err:avail?'Update to get the latest games and fixes. Your players and stars are kept.':APP_VERSION==='dev'?'This is a development copy, so it can’t compare versions.':'Pass the Remote looks for a new version once a day when the TV is online.';
+  const kv=(k,v)=>h('div',{class:'kv'},h('span',{class:'muted'},k),h('strong',null,v));
+  const auto=optRow('Check for updates every day',[true,false],['On','Off'],upd.auto?0:1,v=>{if(upd.auto!==v){upd.auto=v;store.set('upd',upd)}});
+  const check=btn(state==='checking'?'Checking…':'Check now',async()=>{if(state==='checking')return;state='checking';draw();const ok=await checkUpdates();state=ok?'checked':'failed';if(current&&current.isUpdates){draw();if(ok&&!updateAvailable())sfx.tick()}},'btn'+(avail?'':' primary'),!avail);
+  body.replaceChildren(...[h('div',{class:'eyebrow'},'Pass the Remote · version '+(APP_VERSION==='dev'?'dev':APP_VERSION)),h('h1',{class:'upd-title'},headline),h('p',{class:'muted'},sub),
+   h('div',{class:'kvs'},kv('Installed version',APP_VERSION==='dev'?'Development copy':APP_VERSION),kv('Newest on GitHub',L?vlabel(L.tag):'Unknown'),kv('Last checked',upd.last?new Date(upd.last).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'Never')),
+   avail?notesEl(L):null,
+   h('div',{class:'row'},avail?btn(IS_APP?'Install update':'Get the update',startUpdate,'btn primary big',true):null,check),auto].filter(Boolean));
+  focusFirst()}}
+
+/* ================= SPLASH ================= */
+const LOGO='<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="8" width="40" height="84" rx="16" fill="#322b5e" stroke="#ffc24b" stroke-width="4"/><circle cx="50" cy="38" r="12" fill="none" stroke="#f6f1e7" stroke-width="4"/><circle cx="50" cy="38" r="4.5" fill="#ffc24b"/><circle cx="42" cy="66" r="4" fill="#ff6b5e"/><circle cx="58" cy="66" r="4" fill="#4fb3ff"/><circle cx="42" cy="78" r="4" fill="#5fdc8b"/><circle cx="58" cy="78" r="4" fill="#b48cff"/></svg>';
+function Splash(next){let t=0,gone=false;const done=()=>{if(gone)return;gone=true;clearTimeout(t);next()};
+ return {render(root){root.append(h('div',{class:'splash'},h('div',{class:'splash-logo',html:LOGO}),h('h1',{class:'splash-title'},'Pass the ',h('span',null,'Remote')),
+   h('div',{class:'splash-dots'},COLORS.slice(0,6).map((c,i)=>h('i',{style:'background:'+c+';animation-delay:'+(i*.12)+'s'}))),
+   h('div',{class:'splash-tag'},'Game night · 2 to 10 players'),APP_VERSION==='dev'?null:h('div',{class:'splash-ver'},'Version '+APP_VERSION)));t=setTimeout(done,2200)},
+  leave(){clearTimeout(t)},onKey(){unlockAudio();done();return true},onBack:done}}
+
 /* ================= SCREENS ================= */
-function Home(focusId){return {render(root){const ps=roster();
+function Home(focusId){let badge;return {refreshBadge(){if(badge)badge.hidden=!updateAvailable()},render(root){const ps=roster();
   const tiles=GAMES.map(g=>{const t=btn([h('div',{class:'art',html:g.art}),h('div',{class:'meta'},g.meta),h('h3',null,g.name),h('p',{class:'desc'},h('span',{class:'desc-in'},g.blurb))],()=>go(Setup(g)),'tile',g.id===focusId);return t});
   tiles.push(btn([h('div',{class:'art',html:ART.dice}),h('div',{class:'meta'},'Can’t decide?'),h('h3',null,'Surprise me'),h('p',{class:'desc'},h('span',{class:'desc-in'},'Roll for a random game.'))],()=>{const g=GAMES[Math.floor(Math.random()*GAMES.length)];sfx.good();go(Setup(g))},'tile'));
-  if(!focusId)tiles[0].dataset.autofocus='1';
+  if(!focusId||focusId==='updates')tiles[0].dataset.autofocus=focusId?'':'1';
   const soundBtn=btn(muted?'Sound: off':'Sound: on',()=>{muted=!muted;store.set('muted',muted);soundBtn.textContent=muted?'Sound: off':'Sound: on';sfx.tick()},'btn ghost');
+  badge=h('span',{class:'badge'},'New');badge.hidden=!updateAvailable();
+  const updBtn=btn(['Updates',badge],()=>go(Updates()),'btn ghost',focusId==='updates');
   const fsBtn=btn('Full screen',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},'btn ghost');
   root.append(h('div',{class:'stage home'},
    h('div',{class:'home-head'},h('div',{class:'brand'},h('h1',null,'Pass the ',h('span',null,'Remote')),h('p',null,'Seven turn-based games for 2 to 10 players, one TV and one remote.')),
-     h('div',{class:'row'},btn(['Players · ',h('strong',null,ps.length)],()=>go(Players()),'btn'),btn('Standings',()=>go(Standings()),'btn'),soundBtn,fsBtn)),
+     h('div',{class:'row'},btn(['Players · ',h('strong',null,ps.length)],()=>go(Players()),'btn'),btn('Standings',()=>go(Standings()),'btn'),updBtn,soundBtn,IS_APP?null:fsBtn)),
    h('div',{class:'chips',style:'justify-content:flex-start'},ps.map((p,k)=>h('div',{class:'chip',style:'--pc:'+p.color},h('span',{class:'dot'}),p.name,stars[p.i]?h('span',{class:'sc',style:'color:var(--focus)'},'★'+stars[p.i]):null))),
    h('div',{class:'tiles'},tiles),
    legend([['◀ ▲ ▼ ▶','Move'],['OK','Select'],['BACK','Go back']])))},
@@ -717,6 +807,10 @@ function Standings(){return {render(root){const ps=roster().sort((a,b)=>(stars[b
 /* Android TV app: the native Back key calls this; returning false lets the app close from the home screen */
 window.__tvBack=function(){if(!modal&&current&&current.isHome)return false;const layer=modal||current;if(layer&&layer.onBack)layer.onBack();return true};
 
-go(Home());
+/* Boot: splash, then home. Check GitHub for a new version once a day (in the background, so offline play is unaffected) and offer it at start. */
+const bootCheck=dueCheck()?checkUpdates():Promise.resolve(false);
+function offerUpdate(){if(current&&current.refreshBadge)current.refreshBadge();if(updateAvailable()&&current&&current.isHome&&!modal)promptUpdate()}
+go(Splash(()=>{go(Home());bootCheck.then(offerUpdate)}));
+setInterval(()=>{if(dueCheck())checkUpdates().then(()=>{if(current&&current.refreshBadge)current.refreshBadge()})},36e5);
 })();
 </script>

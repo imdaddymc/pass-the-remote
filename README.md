@@ -31,6 +31,12 @@ The two-player games use **winner stays on** with 3 or more players: two people 
 3. In Downloader, enter this repository's releases URL and download `pass-the-remote.apk`. You can also copy it over on a USB stick, or use `adb install pass-the-remote.apk`.
 4. Choose **Install**, then open **Pass the Remote** from your apps.
 
+## Updates
+
+The app checks GitHub for a new release once a day when the TV is online, and asks at start whether to install it. The **Updates** screen on the home page shows the installed and newest versions, has a **Check now** button, and lets you turn the daily check off. Without internet, everything else works as usual.
+
+On Google TV the update downloads and installs inside the app. The first time, Android asks you to allow Pass the Remote to install apps; turn that on and continue. Versions before 1.2 don't have the updater, so install 1.2 by hand once.
+
 ## Controls
 
 | Remote | Keyboard | Action |
@@ -44,11 +50,13 @@ The two-player games use **winner stays on** with 3 or more players: two people 
 The web app is a single file, `web/page.html`. `build.sh` embeds the fonts to make `dist/pass-the-remote.html`, then wraps it in a small Android WebView app with a TV launcher banner and signs it with APK Signature Scheme v2.
 
 ```bash
-AAPT2=/path/to/aapt2 FRAMEWORK=/path/to/android-framework.jar SMALI_CP="/path/to/smali-libs/*" \
-KEY_DIR=/path/to/keys VERSION_CODE=2 VERSION_NAME=1.1 ./build.sh
+AAPT2=/path/to/aapt2 FRAMEWORK=/path/to/android-framework.jar DX_JAR=/path/to/dalvik-dx.jar \
+KEY_DIR=/path/to/keys ./build.sh   # version comes from VERSION
 ```
 
-`aapt2` and `android-framework.jar` come from `org.apktool:apktool-lib` (under `prebuilt/`), and smali from `org.smali:smali:2.5.2`, both on Maven Central. Keep using the same signing key, because Android installs an update over an existing install only when both are signed with the same key. The key is not in this repository.
+`aapt2` and `android-framework.jar` come from `org.apktool:apktool-lib` (under `prebuilt/`) and dx from `com.jakewharton.android.repackaged:dalvik-dx`, both on Maven Central. The Java wrapper (`android/java`) compiles against small API stand-ins in `android/stubs`.
+
+To publish a release, copy `dist/*` into `downloads/`, bump `VERSION` and push to `main`. The Release workflow publishes it, and installed apps pick it up within a day. Keep using the same signing key, because Android installs an update over an existing install only when both are signed with the same key. The key is not in this repository.
 
 ## License
 

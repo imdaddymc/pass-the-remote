@@ -1,0 +1,1 @@
+Compile-only stand-ins for the few Android framework APIs the app uses (the real SDK can't be downloaded in the build environment). They are never packaged; at runtime the device's real framework classes are used. Signatures match the Android API exactly.
