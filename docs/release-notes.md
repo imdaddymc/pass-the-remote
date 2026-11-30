@@ -1,4 +1,7 @@
-**What's new in 1.3** (full play-test of every game)
+**What's new in 1.4**
+- New game, **Tide Traders** (2 to 10 players): roll for Timber, Stone, Fish, Mango and Pearls, trade with each other or the bank, and build trails, camps, lodges and totems across a hex island. A 7 moves the storm. First to the target score wins. 2 to 4 players get a 19-tile island, 5 or more get a 37-tile one.
+
+**1.3** (full play-test of every game)
 - Box Grab: arrow keys now move cleanly between neighbouring lines, so every line is easy to reach.
 - Final scores with 6 to 10 players now fit on screen in two columns, with the buttons always visible.
 - Arrow keys no longer jump to odd places on some screens, and the selected item always scrolls into view.

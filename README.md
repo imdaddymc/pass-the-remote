@@ -2,7 +2,7 @@
 
 ![Pass the Remote](docs/banner.png)
 
-Game night on one TV with one remote. Seven turn-based party games for 2 to 10 players, played with only the arrow keys, OK and Back. It works fully offline.
+Game night on one TV with one remote. Eight turn-based party games for 2 to 10 players, played with only the arrow keys, OK and Back. It works fully offline.
 
 ![Home screen](docs/home.png)
 
@@ -21,6 +21,7 @@ Game night on one TV with one remote. Seven turn-based party games for 2 to 10 p
 | Stack Four | 2–10 | Four in a row, winner stays on |
 | Three Up | 2–10 | Three in a row, winner stays on |
 | Box Grab | 2–10 | Dots and boxes |
+| Tide Traders | 2–10 | Gather, trade and build on a hex island; first to 8 points wins |
 
 The two-player games use **winner stays on** with 3 or more players: two people face off, the winner stays, and the next challenger steps up. Head-to-head mode is also available.
 

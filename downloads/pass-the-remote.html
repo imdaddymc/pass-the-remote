@@ -67,7 +67,7 @@ p{margin:0}
 .brand h1{font-size:2.7rem;letter-spacing:-.01em}
 .brand h1 span{color:var(--focus)}
 .brand p{color:var(--muted);margin-top:.3rem}
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:1.1rem}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:1.1rem}
 .tile{background:var(--panel);border-radius:1rem;padding:.9rem 1.1rem 1rem;display:flex;flex-direction:column;gap:.25rem;min-height:0;overflow:hidden}
 .tile .art{flex:1;min-height:3rem;display:flex;align-items:center;justify-content:center}
 .tile .art svg{height:100%;max-height:6rem;width:auto;max-width:100%}
@@ -271,6 +271,47 @@ a.btn{text-decoration:none}
   .c4{--w:100%} .ttt,.db{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* tide traders */
+.isle{display:grid;grid-template-columns:minmax(0,1fr) 24rem;gap:1.2rem;width:100%;flex:1;min-height:0}
+.isle-map{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+.isle-map svg{width:100%;height:100%;display:block}
+.isle-map .hot{animation:isleHot .4s ease-in-out 4 alternate}
+@keyframes isleHot{to{fill:#ffe08a}}
+.isle-map .cur{animation:isleCur .9s ease-in-out infinite alternate}
+@keyframes isleCur{to{opacity:.45}}
+.isle-side{display:flex;flex-direction:column;gap:.7rem;min-height:0}
+.isle-panel{display:flex;flex-direction:column;gap:.6rem;background:var(--panel);border-radius:.9rem;padding:.8rem .9rem}
+.isle-panel>.btn{align-self:stretch;justify-content:center}
+.isle-turn .nm{font-family:var(--display);font-weight:800;font-size:2rem;color:var(--pc);line-height:1.1}
+.isle-help p{font-size:.95rem;line-height:1.35;margin-top:.3rem}
+.isle-me{display:flex;align-items:baseline;gap:.2rem;flex-wrap:wrap}
+.isle-me .nm{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--pc)}
+.isle-me .dice{margin-left:auto;background:var(--ink);color:var(--dark-ink);border-radius:.4rem;padding:.05rem .5rem;font-weight:800}
+.isle-acts{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.act{background:var(--panel-2);border-radius:.55rem;padding:.35rem .65rem;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.act .al{font-weight:700;font-size:.95rem}
+.act .cost{display:flex;gap:.3rem;align-items:center;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .cost>span{display:inline-flex;align-items:center;gap:.05rem}
+.act.dis{opacity:.5}
+.act.is-focus{background:var(--panel-2);opacity:1}
+.ri{display:inline-flex;width:1.05em;height:1.05em;vertical-align:-.15em}.ri svg{width:100%;height:100%}
+.isle-hands{background:var(--panel);border-radius:.9rem;padding:.5rem .6rem;display:flex;flex-direction:column;gap:.15rem;min-height:0;overflow:hidden}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 2.2rem repeat(5,1.9rem);align-items:center;gap:.2rem;padding:.22rem .4rem;border-radius:.45rem;font-size:.9rem;font-variant-numeric:tabular-nums}
+.hrow.head{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.hrow .hn{display:flex;align-items:center;gap:.4rem;min-width:0}
+.hrow .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--pc);flex:none}
+.hrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.hrow .hp,.hrow .hc{text-align:center;font-weight:700}
+.hrow .hc.zero{color:var(--muted);opacity:.5;font-weight:400}
+.hrow.on{background:var(--pc);color:var(--dark-ink)}.hrow.on .dot{background:var(--dark-ink)}.hrow.on .hc.zero{color:var(--dark-ink)}
+.isle.many .hrow{padding:0 .4rem;font-size:.78rem;line-height:1.2}.isle.many .hrow.head{font-size:.62rem}.isle.many .isle-hands{gap:.08rem;padding:.4rem .5rem}
+.isle.many .isle-acts{grid-template-columns:1fr 1fr 1fr;gap:.35rem}.isle.many .act{padding:.25rem .5rem}.isle.many .act .al{font-size:.82rem}.isle.many .act .cost{font-size:.62rem}
+.isle.many .isle-panel{gap:.45rem;padding:.6rem .8rem}.isle.many .isle-panel>.btn{padding:.4rem 1rem}.isle.many .isle-me .nm{font-size:1.05rem}.isle.many .isle-help p{font-size:.85rem}.isle.many .isle-turn .nm{font-size:1.6rem}
+.status.isle-st{font-size:1.05rem;line-height:1.3;min-height:2.6rem;max-height:2.6rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+.trade-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:.6rem}
+.trade-grid .opt-val{min-width:4rem}
+.offer{font-size:1.3rem;line-height:1.5}
+.btn.pick .dot{width:.9rem;height:.9rem;border-radius:50%}
 </style>
 
 <div id="app"></div>
@@ -424,7 +465,7 @@ const sfx={move:()=>tone(540,.04,'sine',.03),tick:()=>tone(720,.06,'triangle',.0
 
 /* ---------- focus + screens ---------- */
 const app=document.getElementById('app'),modalRoot=document.getElementById('modal-root');
-let focused=null,current=null,modal=null;
+let focused=null,current=null,modal=null;window.__ptrScreen=()=>current; /* used by automated play-tests */
 function scope(){return modal?modal.el:app}
 function focusables(){return [...scope().querySelectorAll('.f')].filter(el=>el.offsetParent!==null||el.getClientRects().length)}
 function fitDesc(el){const box=el.querySelector('.desc'),inner=el.querySelector('.desc-in');if(!box||!inner)return;const dy=Math.min(0,box.clientHeight-inner.scrollHeight);inner.style.setProperty('--dy',dy+'px');inner.style.setProperty('--dur',Math.max(3,-dy/14)+'s');if(!dy)inner.style.animation='none';else inner.style.animation=''}
@@ -684,10 +725,159 @@ const boxes={id:'boxes',name:'Box Grab',meta:'2–10 players',art:ART.boxes,
    if(got){sc[cur]+=got;sfx.good();status(h('span',{class:'pts'},'+'+got+(got>1?' boxes':' box')+'! Go again.'))}else{cur=(cur+1)%ps.length;sfx.tick();status()}}
   return {render(r){r.append(F.root);status()},onBack:confirmQuit,onKey(k){if(phase!=='play'||!/^(up|down|left|right)$/.test(k))return false;moveEdge(k);return true}}}};
 
-const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes];
+/* ---- Tide Traders (hex island: gather, trade, build) ---- */
+const RES=['t','s','f','m','p'],RNAME={t:'Timber',s:'Stone',f:'Fish',m:'Mango',p:'Pearls'},RCOL={t:'#3f9d55',s:'#9aa0b4',f:'#3d8fe0',m:'#f39a2b',p:'#e9b3d6'};
+const TILE={t:{n:'Forest',c:'#2f7a45'},s:{n:'Cliffs',c:'#7d8296'},f:{n:'Shallows',c:'#2f78c4'},m:{n:'Grove',c:'#d9822a'},p:{n:'Lagoon',c:'#c48bb8'},x:{n:'Volcano',c:'#5a4038'}};
+/* tiny resource glyphs, drawn in a 10×10 box centred on 0,0 */
+const RGLYPH={t:'<path d="M0-4.6 4 1.6H1.2V4.6H-1.2V1.6H-4Z" fill="#163d22"/>',s:'<path d="M-4.4 3.6-2.6-1.6 0-3.8 2.8-1.2 4.4 3.6Z" fill="#3c4152"/>',
+ f:'<path d="M-4 0C-2-3 2-3 3.2 0-.2 3-2 3-4 0ZM3.2 0 4.8-2.2V2.2Z" fill="#133a66"/>',m:'<ellipse cx="0" cy=".8" rx="3.4" ry="3.6" fill="#7a3d06"/><path d="M0-2.6C1-4.6 3-4.6 3.6-4 2.6-2.8 1.4-2.4 0-2.6Z" fill="#163d22"/>',
+ p:'<circle r="3.4" fill="#fff4fb"/><circle cx="-1.1" cy="-1.2" r="1" fill="#c48bb8"/>',x:'<path d="M-4.6 4 -1.4-2.6H1.4L4.6 4Z" fill="#2a1a16"/><path d="M-1 -3.2C-1.4-5 1.4-5 1-3.2" stroke="#ff6b3d" stroke-width=".9" fill="none"/>'};
+function resIcon(r){return h('span',{class:'ri',html:'<svg viewBox="-5 -5 10 10"><rect x="-5" y="-5" width="10" height="10" rx="2.4" fill="'+RCOL[r]+'"/>'+RGLYPH[r]+'</svg>'})}
+function costEl(c){return h('span',{class:'cost'},Object.keys(c).map(r=>h('span',null,c[r]>1?c[r]+'×':'',resIcon(r))))}
+const COST={trail:{t:1,m:1},camp:{t:1,s:1,f:1},lodge:{s:2,p:2},totem:{f:1,m:1,p:1}};
+const ART_ISLE='<svg viewBox="0 0 120 84"><path d="M8 66C22 58 98 58 112 66" stroke="#4fb3ff" stroke-width="3" fill="none" opacity=".6"/><g stroke="#17142e" stroke-width="2"><path d="M42 12 58 21V39L42 48 26 39V21Z" fill="#2f7a45"/><path d="M74 12 90 21V39L74 48 58 39V21Z" fill="#d9822a"/><path d="M58 39 74 48V66L58 75 42 66V48Z" fill="#2f78c4"/></g><circle cx="42" cy="30" r="6" fill="#f6f1e7"/><circle cx="74" cy="30" r="6" fill="#f6f1e7"/><text x="42" y="33.5" font-size="9" font-weight="800" text-anchor="middle" fill="#17142e" font-family="sans-serif">6</text><text x="74" y="33.5" font-size="9" font-weight="800" text-anchor="middle" fill="#17142e" font-family="sans-serif">9</text><path d="M54 39 58 35 62 39V44H54Z" fill="#ffc24b" stroke="#17142e" stroke-width="1.5"/><path d="M58 21 58 39" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/></svg>';
+
+const isle={id:'isle',name:'Tide Traders',meta:'2–10 players',art:ART_ISLE,
+ blurb:'Gather resources, trade and build camps across a hex island. First to the target score wins.',
+ rules:['Roll the dice. Tiles with that number pay each camp touching them.','Build trails, camps (1 pt), lodges (2 pts) and totems (1 pt). Trade with a player, or 3 for 1 with the bank.','A 7 moves the storm: it blocks a tile and you take a resource from a neighbour.'],
+ options:ps=>[{key:'goal',label:'Points to win',values:[6,8,10],labels:['6 points','8 points','10 points'],def:1},
+  {key:'map',label:'Island size',values:['auto','small','large'],labels:['Auto ('+(ps.length<=4?'small':'large')+')','Small (19 tiles)','Large (37 tiles)'],def:0}],
+ play(o){const ps=roster(),n=ps.length,goal=o.goal||8,R=(o.map==='auto'?(n<=4?'small':'large'):o.map)==='small'?2:3;
+  const P=ps.map(()=>({res:{t:0,s:0,f:0,m:0,p:0},pts:0,totems:0}));
+  /* ---- board ---- */
+  const S=10,SQ=Math.sqrt(3),T=[],V=[],E=[],vKey={},eKey={};
+  for(let q=-R;q<=R;q++)for(let r=Math.max(-R,-q-R);r<=Math.min(R,-q+R);r++)T.push({q,r,x:S*SQ*(q+r/2),y:S*1.5*r,v:[]});
+  /* resources and numbers: spread fairly, no 6 or 8 next to each other */
+  const nT=T.length,kinds=[];for(let i=0;i<nT-1;i++)kinds.push(RES[i%5]);
+  const base=[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],nums=[];while(nums.length<nT-1)nums.push(base[nums.length%base.length]);
+  const near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<S*SQ*1.1;
+  for(let tries=0;tries<400;tries++){shuffle(kinds);shuffle(nums);let k=0;const centre=T.find(t=>t.q===0&&t.r===0);
+   T.forEach(t=>{if(t===centre){t.res='x';t.num=0}else{t.res=kinds[k];t.num=nums[k];k++}});
+   if(!T.some(a=>(a.num===6||a.num===8)&&T.some(b=>b!==a&&(b.num===6||b.num===8)&&near(a,b))))break}
+  const vid=(x,y)=>{const k=Math.round(x*4)+','+Math.round(y*4);if(vKey[k]==null){vKey[k]=V.length;V.push({x,y,t:[],adj:[],e:[],own:-1,lvl:0})}return vKey[k]};
+  T.forEach((t,ti)=>{const c=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);c.push(vid(t.x+S*Math.cos(a),t.y+S*Math.sin(a)))}
+   c.forEach(v=>{V[v].t.push(ti);t.v.push(v)});
+   for(let i=0;i<6;i++){const a=c[i],b=c[(i+1)%6],k=Math.min(a,b)+'_'+Math.max(a,b);if(eKey[k]==null){eKey[k]=E.length;E.push({a,b,x:(V[a].x+V[b].x)/2,y:(V[a].y+V[b].y)/2,own:-1});V[a].adj.push(b);V[b].adj.push(a);V[a].e.push(eKey[k]);V[b].e.push(eKey[k])}}});
+  let storm=T.findIndex(t=>t.res==='x');
+  /* ---- state ---- */
+  let over=false,cur=0,phase='setupCamp',setupStep=0,lastCamp=-1,dice=null,mode=null,cands=[],ci=0,cursorAt={x:0,y:0},msg='';
+  const order=[...ps.keys(),...[...ps.keys()].reverse()];
+  const F=frame('Tide Traders',[['◀ ▲ ▼ ▶','Move'],['OK','Choose'],['BACK','Cancel / menu']]);
+  const svg=h('div',{class:'isle-map'}),side=h('div',{class:'isle-side'}),table=h('div',{class:'isle-hands'}),panel=h('div',{class:'isle-panel'});
+  side.append(panel,table);F.status.classList.add('isle-st');F.body.append(h('div',{class:'isle'+(n>3?' many':'')},svg,side));
+  const has=(p,c)=>Object.keys(c).every(r=>P[p].res[r]>=c[r]),pay=(p,c)=>Object.keys(c).forEach(r=>P[p].res[r]-=c[r]);
+  const total=p=>RES.reduce((a,r)=>a+P[p].res[r],0);
+  /* ---- placement rules ---- */
+  const campOK=(v,p,free)=>V[v].own<0&&V[v].adj.every(a=>V[a].own<0)&&(free||V[v].e.some(e=>E[e].own===p));
+  const trailOK=(e,p)=>{if(E[e].own>=0)return false;if(phase==='setupTrail')return E[e].a===lastCamp||E[e].b===lastCamp;
+   return [E[e].a,E[e].b].some(v=>V[v].own===p||(V[v].own<0&&V[v].e.some(x=>x!==e&&E[x].own===p)))};
+  const spots={camp:p=>V.map((v,i)=>i).filter(i=>campOK(i,p,phase==='setupCamp')).map(i=>({k:'v',i,x:V[i].x,y:V[i].y})),
+   trail:p=>E.map((e,i)=>i).filter(i=>trailOK(i,p)).map(i=>({k:'e',i,x:E[i].x,y:E[i].y})),
+   lodge:p=>V.map((v,i)=>i).filter(i=>V[i].own===p&&V[i].lvl===1).map(i=>({k:'v',i,x:V[i].x,y:V[i].y})),
+   storm:()=>T.map((t,i)=>i).filter(i=>i!==storm).map(i=>({k:'t',i,x:T[i].x,y:T[i].y}))};
+  /* ---- drawing ---- */
+  let xs=V.map(v=>v.x),ys=V.map(v=>v.y);const pad=7,vb=[Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2];
+  const hexPts=(t,s)=>{let a=[];for(let i=0;i<6;i++){const g=Math.PI/180*(60*i-30);a.push((t.x+s*Math.cos(g)).toFixed(2)+','+(t.y+s*Math.sin(g)).toFixed(2))}return a.join(' ')};
+  let hot=[];
+  function draw(){let s='<svg viewBox="'+vb.join(' ')+'" preserveAspectRatio="xMidYMid meet"><path d="'+(()=>{const c=[];for(let i=0;i<6;i++){const g=Math.PI/180*(60*i);c.push((S*SQ*(R+.62)*Math.cos(g)).toFixed(1)+','+(S*SQ*(R+.62)*Math.sin(g)).toFixed(1))}return 'M'+c.join('L')+'Z'})()+'" fill="#1c3f78" stroke="#2c5aa0" stroke-width="1.4" stroke-linejoin="round"/>';
+   T.forEach((t,i)=>{s+='<polygon points="'+hexPts(t,S-.5)+'" fill="'+TILE[t.res].c+'" stroke="#17142e" stroke-width=".7"'+(hot.includes(i)?' class="hot"':'')+'/>';
+    s+='<g transform="translate('+t.x.toFixed(2)+' '+(t.y-4.2).toFixed(2)+') scale(.62)">'+RGLYPH[t.res]+'</g>';
+    if(t.num){const red=t.num===6||t.num===8;s+='<circle cx="'+t.x.toFixed(2)+'" cy="'+(t.y+2.4).toFixed(2)+'" r="3.5" fill="#f6f1e7"/><text x="'+t.x.toFixed(2)+'" y="'+(t.y+3.7).toFixed(2)+'" font-size="3.8" font-weight="800" text-anchor="middle" fill="'+(red?'#d23b2e':'#17142e')+'">'+t.num+'</text>';
+     const dots=6-Math.abs(7-t.num);for(let d=0;d<dots;d++)s+='<circle cx="'+(t.x+(d-(dots-1)/2)*.9).toFixed(2)+'" cy="'+(t.y+5.1).toFixed(2)+'" r=".3" fill="'+(red?'#d23b2e':'#17142e')+'"/>'}
+    if(i===storm)s+='<g transform="translate('+t.x.toFixed(2)+' '+(t.y-.5).toFixed(2)+')"><circle r="5.6" fill="rgba(10,8,26,.55)"/><path d="M-4 1.4A2.2 2.2 0 0 1-2.6-2.4 3 3 0 0 1 2.8-2.2 2 2 0 0 1 3.6 1.4Z" fill="#c9c3e6" stroke="#17142e" stroke-width=".5"/><path d="M.4 1.4-1 4H.6L-.4 6" stroke="#ffc24b" stroke-width=".8" fill="none"/></g>'});
+   E.forEach(e=>{if(e.own<0)return;const a=V[e.a],b=V[e.b];s+='<line x1="'+a.x.toFixed(2)+'" y1="'+a.y.toFixed(2)+'" x2="'+b.x.toFixed(2)+'" y2="'+b.y.toFixed(2)+'" stroke="#17142e" stroke-width="2.6" stroke-linecap="round"/><line x1="'+a.x.toFixed(2)+'" y1="'+a.y.toFixed(2)+'" x2="'+b.x.toFixed(2)+'" y2="'+b.y.toFixed(2)+'" stroke="'+ps[e.own].color+'" stroke-width="1.5" stroke-linecap="round"/>'});
+   V.forEach(v=>{if(v.own<0)return;const c=ps[v.own].color,X=v.x.toFixed(2),Y=v.y.toFixed(2);
+    s+=v.lvl===2?'<g transform="translate('+X+' '+Y+')"><path d="M-3.2 2.6V-1.2L-1.6-2.4V-4.2H.2V-1.6L3.2 0V2.6Z" fill="'+c+'" stroke="#17142e" stroke-width=".7" stroke-linejoin="round"/></g>'
+     :'<g transform="translate('+X+' '+Y+')"><path d="M-2.2 2V-.6L0-2.6 2.2-.6V2Z" fill="'+c+'" stroke="#17142e" stroke-width=".7" stroke-linejoin="round"/></g>'});
+   if(mode){cands.forEach((c,k)=>{if(k!==ci&&c.k!=='t')s+='<circle cx="'+c.x.toFixed(2)+'" cy="'+c.y.toFixed(2)+'" r=".9" fill="#ffc24b" opacity=".75"/>'});const c=cands[ci];
+    if(c){if(c.k==='t')s+='<polygon points="'+hexPts(T[c.i],S-1)+'" fill="none" stroke="#ffc24b" stroke-width="1.3" class="cur"/>';
+     else if(c.k==='e'){const a=V[E[c.i].a],b=V[E[c.i].b];s+='<line x1="'+a.x.toFixed(2)+'" y1="'+a.y.toFixed(2)+'" x2="'+b.x.toFixed(2)+'" y2="'+b.y.toFixed(2)+'" stroke="#ffc24b" stroke-width="2.2" stroke-linecap="round" class="cur"/>'}
+     else s+='<circle cx="'+c.x.toFixed(2)+'" cy="'+c.y.toFixed(2)+'" r="2.8" fill="rgba(255,194,75,.35)" stroke="#ffc24b" stroke-width="1" class="cur"/>'}}
+   svg.innerHTML=s+'</svg>'}
+  function hands(){table.replaceChildren(h('div',{class:'hrow head'},h('span',{class:'hn'},'Player'),h('span',{class:'hp'},'Pts'),RES.map(r=>h('span',{class:'hc'},resIcon(r)))),
+   ...ps.map((p,k)=>h('div',{class:'hrow'+(k===cur?' on':''),style:'--pc:'+p.color},h('span',{class:'hn'},h('span',{class:'dot'}),h('span',{class:'nm'},p.name)),h('span',{class:'hp'},P[k].pts),RES.map(r=>h('span',{class:'hc'+(P[k].res[r]?'':' zero')},P[k].res[r])))));table.classList.toggle('many',n>6)}
+  function say(m){msg=m;F.status.replaceChildren(h('span',null,whoSpan(ps[cur]),' · '),m)}
+  /* ---- map cursor ---- */
+  function startPick(kind,text){mode=kind;cands=spots[kind](cur);if(!cands.length){mode=null;return false}
+   let best=0,bd=Infinity;cands.forEach((c,k)=>{const d=Math.hypot(c.x-cursorAt.x,c.y-cursorAt.y);if(d<bd){bd=d;best=k}});ci=best;setFocus(null);
+   panel.replaceChildren(h('div',{class:'isle-help'},h('div',{class:'eyebrow'},kind==='storm'?'Storm':phase.indexOf('setup')===0?'Starting pieces':'Build'),h('p',null,text),
+    h('p',{class:'muted'},'Arrows jump between the highlighted spots. OK places it.'+(phase==='main'?' BACK cancels.':''))));
+   draw();return true}
+  /* arrows jump to the nearest highlighted spot in that direction: first within a narrow cone, then wider, then anywhere on that side */
+  function nextIdx(from,k){const a=cands[from],d={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[k],tier=[.6,1.8,1e9],best=[-1,-1,-1],bs=[Infinity,Infinity,Infinity];
+   cands.forEach((c,i)=>{if(i===from)return;const dx=c.x-a.x,dy=c.y-a.y,main=dx*d[0]+dy*d[1],cross=Math.abs(dx*d[1]-dy*d[0]);if(main<=.5)return;
+    const sc=Math.hypot(main,cross*1.6);for(let t=0;t<3;t++)if(cross<=main*tier[t]&&sc<bs[t]){bs[t]=sc;best[t]=i}});
+   const r=best.find(i=>i>=0);return r==null?-1:r}
+  function moveCursor(k){const t=nextIdx(ci,k);if(t>=0){ci=t;cursorAt={x:cands[t].x,y:cands[t].y};sfx.move();draw()}}
+  function confirmPick(){const c=cands[ci];if(!c)return;cursorAt={x:c.x,y:c.y};const kind=mode;mode=null;
+   if(kind==='camp'){V[c.i].own=cur;V[c.i].lvl=1;P[cur].pts++;if(phase==='setupCamp'){lastCamp=c.i;msg='';if(setupStep>=n){const got=[];V[c.i].t.forEach(ti=>{const r=T[ti].res;if(r!=='x'){P[cur].res[r]++;got.push(RNAME[r])}});msg=got.length?'Starting resources: '+got.join(', '):''}
+     sfx.good();phase='setupTrail';hands();if(!startPick('trail','Now place a trail next to your new camp.')){setupStep++;nextSetup();return}say(msg?h('span',null,'place a trail · ',h('span',{class:'good'},msg)):'place a trail');msg='';return}
+    pay(cur,COST.camp);sfx.good();afterBuild('Camp built. +1 point')}
+   else if(kind==='trail'){E[c.i].own=cur;sfx.good();if(phase==='setupTrail'){setupStep++;nextSetup();return}pay(cur,COST.trail);afterBuild('Trail built')}
+   else if(kind==='lodge'){V[c.i].lvl=2;P[cur].pts++;pay(cur,COST.lodge);sfx.good();afterBuild('Camp upgraded to a lodge. +1 point')}
+   else if(kind==='storm'){storm=c.i;sfx.horn();draw();stealFrom()}}
+  function cancelPick(){if(phase!=='main'||!mode)return false;mode=null;sfx.tick();draw();menu();return true}
+  /* ---- turn flow ---- */
+  function nextSetup(){if(setupStep>=order.length){phase='roll';cur=0;hands();draw();rollPanel();return}
+   cur=order[setupStep];phase='setupCamp';hands();
+   if(!startPick('camp',(setupStep<n?'Place your first camp. ':'Place your second camp. It pays you one of each resource around it. ')+'Camps can’t sit right next to another camp.')){setupStep++;nextSetup();return}
+   say(setupStep<n?'place your first camp':'place your second camp')}
+  function rollPanel(){phase='roll';hands();draw();
+   const b=btn('Roll the dice',roll,'btn primary big',true);panel.replaceChildren(passCardMini(),b);setFocus(b);say('roll the dice')}
+  function passCardMini(){return h('div',{class:'isle-turn',style:'--pc:'+ps[cur].color},h('div',{class:'eyebrow'},'Pass the remote to'),h('div',{class:'nm'},ps[cur].name),h('div',{class:'muted'},P[cur].pts+' of '+goal+' points'))}
+  function roll(){if(phase!=='roll')return;const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);dice=[a,b];const sum=a+b;
+   if(sum===7){phase='storm';sfx.horn();hands();if(!startPick('storm','You rolled 7! Move the storm to a new tile. It stops that tile paying out, and you take a resource from someone next to it.')){phase='main';menu()}say('rolled 7: move the storm');return}
+   const gain=ps.map(()=>({}));hot=[];T.forEach((t,ti)=>{if(t.num!==sum||ti===storm)return;hot.push(ti);t.v.forEach(v=>{if(V[v].own>=0){P[V[v].own].res[t.res]+=V[v].lvl;gain[V[v].own][t.res]=(gain[V[v].own][t.res]||0)+V[v].lvl}})});
+   const parts=[];gain.forEach((g,k)=>{const ks=Object.keys(g);if(ks.length)parts.push(ps[k].name+' '+ks.map(r=>'+'+g[r]+' '+RNAME[r]).join(' '))});
+   sfx.tick();phase='main';hands();draw();setTimeout(()=>{hot=[];if(!over)draw()},1600);
+   menu('Rolled '+a+' + '+b+' = '+sum+'. '+(parts.length?parts.join(' · '):'Nobody collects this time.'))}
+  function stealFrom(){const vs=[...new Set(T[storm].v.map(v=>V[v].own).filter(o=>o>=0&&o!==cur&&total(o)>0))];phase='main';
+   const take=k=>{const pool=[];RES.forEach(r=>{for(let i=0;i<P[k].res[r];i++)pool.push(r)});const r=pool[Math.floor(Math.random()*pool.length)];P[k].res[r]--;P[cur].res[r]++;closeModal(true);sfx.good();hands();menu('You took 1 '+RNAME[r]+' from '+ps[k].name+'.')};
+   if(!vs.length){hands();menu('The storm moved. Nobody next to it had anything to take.');return}
+   if(vs.length===1){take(vs[0]);return}
+   openModal(m=>m.append(h('h2',null,'Take a resource from…'),h('p',{class:'muted'},'You get one of their resources at random.'),h('div',{class:'row'},vs.map((k,j)=>btn([h('span',{class:'dot',style:'background:'+ps[k].color}),ps[k].name+' ('+total(k)+')'],()=>take(k),'btn pick',j===0)))),{onBack:()=>{}})}
+  function afterBuild(text){hands();draw();if(P[cur].pts>=goal){over=true;phase='over';setFocus(null);panel.replaceChildren(passCardMini());say(h('strong',{class:'good'},'reaches '+P[cur].pts+' points and wins!'));sfx.win();
+    setTimeout(()=>showResults(isle,o,ps,P.map(x=>x.pts),'pts'),1400);return}menu(text)}
+  function menu(text){phase='main';mode=null;hands();draw();
+   const act=(key,label,c,can,why,fn)=>{const b=btn([h('span',{class:'al'},label),c?costEl(c):h('span',{class:'cost'},why)],()=>{if(!can){sfx.bad();say(why);return}fn()},'act'+(can?'':' dis'));return b};
+   const pickBuild=(kind,text)=>{if(!startPick(kind,text)){sfx.bad();say('there’s nowhere to build that right now')}};
+   const sp=k=>spots[k](cur).length>0;
+   const acts=[act('trail','Trail',COST.trail,has(cur,COST.trail)&&sp('trail'),has(cur,COST.trail)?'No open spot':'Need resources',()=>pickBuild('trail','Choose where your trail goes. It must join your camps or trails.')),
+    act('camp','Camp',COST.camp,has(cur,COST.camp)&&sp('camp'),has(cur,COST.camp)?'Needs a trail to an open corner':'Need resources',()=>pickBuild('camp','Choose a corner at the end of one of your trails.')),
+    act('lodge','Lodge',COST.lodge,has(cur,COST.lodge)&&sp('lodge'),'Need resources',()=>pickBuild('lodge','Choose a camp to upgrade. A lodge collects 2 of each resource.')),
+    act('totem','Totem',COST.totem,has(cur,COST.totem)&&P[cur].totems<2,P[cur].totems>=2?'2 already':'Need resources',()=>{pay(cur,COST.totem);P[cur].totems++;P[cur].pts++;sfx.good();afterBuild('Totem raised. +1 point')}),
+    act('bank','Bank trade',null,RES.some(r=>P[cur].res[r]>=3),'Give 3, get 1',bankTrade),
+    act('deal','Trade',null,total(cur)>0,'Offer a player',playerTrade)];
+   acts[4].querySelector('.cost').textContent='Give 3, get 1';acts[5].querySelector('.cost').textContent='With another player';
+   const end=btn('End turn',endTurn,'btn primary',true);
+   panel.replaceChildren(h('div',{class:'isle-me',style:'--pc:'+ps[cur].color},h('span',{class:'nm'},ps[cur].name),h('span',{class:'muted'},' · '+P[cur].pts+' of '+goal+' points'),dice?h('span',{class:'dice'},dice[0]+' + '+dice[1]):null),h('div',{class:'isle-acts'},acts),end);
+   setFocus(end);if(text)say(text);else say('build, trade or end your turn')}
+  function endTurn(){if(phase!=='main')return;cur=(cur+1)%n;dice=null;sfx.tick();rollPanel()}
+  /* ---- trading ---- */
+  function bankTrade(){const mine=RES.filter(r=>P[cur].res[r]>=3);let give=mine[0],get=RES.find(r=>r!==give);
+   openModal(m=>{const err=h('p',{class:'muted'},'The bank always trades 3 of one resource for 1 of any other.');
+    m.append(h('h2',null,'Trade with the bank'),optRow('You give 3',mine,mine.map(r=>RNAME[r]),0,v=>{give=v}),optRow('You get 1',RES,RES.map(r=>RNAME[r]),RES.indexOf(get),v=>{get=v}),err,
+     h('div',{class:'row'},btn('Trade',()=>{if(give===get){sfx.bad();err.textContent='Pick a different resource to get.';return}P[cur].res[give]-=3;P[cur].res[get]++;closeModal(true);sfx.good();menu('Traded 3 '+RNAME[give]+' for 1 '+RNAME[get]+' with the bank.')},'btn primary',true),btn('Cancel',()=>{closeModal(true);menu()},'btn')))},{onBack:()=>{closeModal(true);menu()}})}
+  function playerTrade(){const others=ps.map((p,k)=>k).filter(k=>k!==cur),mine=RES.filter(r=>P[cur].res[r]>0);let give=mine[0],ga=1,get=RES.find(r=>r!==give),gb=1,to=others[0];const amts=[1,2,3,4];
+   openModal(m=>{const err=h('p',{class:'muted'},'Everyone’s hand is on screen, so you can see who has what.');
+    m.append(h('h2',null,'Offer a trade'),h('div',{class:'trade-grid'},optRow('You give',mine,mine.map(r=>RNAME[r]),0,v=>{give=v}),optRow('How many',amts,null,0,v=>{ga=v}),
+     optRow('You get',RES,RES.map(r=>RNAME[r]),RES.indexOf(get),v=>{get=v}),optRow('How many',amts,null,0,v=>{gb=v})),optRow('Offer to',others,others.map(k=>ps[k].name+' ('+RES.map(r=>P[k].res[r]+' '+RNAME[r][0]).join(' ')+')'),0,v=>{to=v}),err,
+     h('div',{class:'row'},btn('Make offer',()=>{if(give===get){sfx.bad();err.textContent='Give and get must be different resources.';return}
+      if(P[cur].res[give]<ga){sfx.bad();err.textContent='You only have '+P[cur].res[give]+' '+RNAME[give]+'.';return}
+      if(P[to].res[get]<gb){sfx.bad();err.textContent=ps[to].name+' only has '+P[to].res[get]+' '+RNAME[get]+'.';return}ask()},'btn primary',true),btn('Cancel',()=>{closeModal(true);menu()},'btn')))},{wide:true,onBack:()=>{closeModal(true);menu()}});
+   function ask(){sfx.tick();openModal(m=>m.append(h('div',{class:'eyebrow'},'Pass the remote to'),h('h2',{style:'color:'+ps[to].color},ps[to].name),
+     h('p',{class:'offer'},whoSpan(ps[cur]),' offers you ',h('strong',null,ga+' ',resIcon(give),' '+RNAME[give]),' for your ',h('strong',null,gb+' ',resIcon(get),' '+RNAME[get]),'.'),
+     h('div',{class:'row'},btn('Accept',()=>{P[cur].res[give]-=ga;P[to].res[give]+=ga;P[to].res[get]-=gb;P[cur].res[get]+=gb;closeModal(true);sfx.good();menu(ps[to].name+' accepted. Pass the remote back to '+ps[cur].name+'.')},'btn primary',true),
+      btn('Decline',()=>{closeModal(true);sfx.bad();menu(ps[to].name+' said no. Pass the remote back to '+ps[cur].name+'.')},'btn'))),{onBack:()=>{closeModal(true);sfx.bad();menu(ps[to].name+' said no. Pass the remote back to '+ps[cur].name+'.')}})}}
+  return {render(r){r.append(F.root);cursorAt={x:0,y:0};nextSetup()},
+   onBack(){if(cancelPick())return;confirmQuit()},
+   onKey(k){if(!mode)return false;if(k==='ok'){confirmPick();return true}if(k==='back')return false;moveCursor(k);return true},
+   _debug:()=>({P,V,E,T,phase,cur,goal,mode,cands,ci,storm,setupStep,nextIdx})}}};
+
+const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.3'.indexOf('__')===0?'dev':'1.3';
+const APP_VERSION='1.4'.indexOf('__')===0?'dev':'1.4';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
@@ -762,7 +952,7 @@ function Home(focusId){let badge;return {refreshBadge(){if(badge)badge.hidden=!u
   const updBtn=btn(['Updates',badge],()=>go(Updates()),'btn ghost',focusId==='updates');
   const fsBtn=btn('Full screen',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},'btn ghost');
   root.append(h('div',{class:'stage home'},
-   h('div',{class:'home-head'},h('div',{class:'brand'},h('h1',null,'Pass the ',h('span',null,'Remote')),h('p',null,'Seven turn-based games for 2 to 10 players, one TV and one remote.')),
+   h('div',{class:'home-head'},h('div',{class:'brand'},h('h1',null,'Pass the ',h('span',null,'Remote')),h('p',null,'Eight turn-based games for 2 to 10 players, one TV and one remote.')),
      h('div',{class:'row'},btn(['Players · ',h('strong',null,ps.length)],()=>go(Players()),'btn'),btn('Standings',()=>go(Standings()),'btn'),updBtn,soundBtn,IS_APP?null:fsBtn)),
    h('div',{class:'chips',style:'justify-content:flex-start'},ps.map((p,k)=>h('div',{class:'chip',style:'--pc:'+p.color},h('span',{class:'dot'}),p.name,stars[p.i]?h('span',{class:'sc',style:'color:var(--focus)'},'★'+stars[p.i]):null))),
    h('div',{class:'tiles'},tiles),
