@@ -1,4 +1,9 @@
-**What's new in 1.2**
+**What's new in 1.3** (full play-test of every game)
+- Box Grab: arrow keys now move cleanly between neighbouring lines, so every line is easy to reach.
+- Final scores with 6 to 10 players now fit on screen in two columns, with the buttons always visible.
+- Arrow keys no longer jump to odd places on some screens, and the selected item always scrolls into view.
+
+**1.2**
 - A splash screen when the app starts.
 - **Updates** on the home screen: the app checks GitHub once a day and asks at start if you'd like to install a new version. On Google TV it downloads and installs right in the app.
 - The selected game's full description scrolls into view (from 1.1).

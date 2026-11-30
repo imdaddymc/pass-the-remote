@@ -111,6 +111,7 @@ p{margin:0}
 .modal h2{font-size:2.2rem}
 .modal.wide{width:min(56rem,94vw)}
 .ranks{display:flex;flex-direction:column;gap:.5rem}
+.ranks.many{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .6rem}.ranks.many .rank{font-size:.9rem;padding:.35rem .8rem;gap:.55rem}.ranks.many .rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .rank{display:flex;align-items:center;gap:.8rem;background:var(--panel-2);border-radius:.6rem;padding:.5rem 1rem;font-size:1.1rem}
 .rank .pos{width:1.6rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .rank .dot{width:1rem;height:1rem;border-radius:50%;background:var(--pc)}
@@ -427,7 +428,7 @@ let focused=null,current=null,modal=null;
 function scope(){return modal?modal.el:app}
 function focusables(){return [...scope().querySelectorAll('.f')].filter(el=>el.offsetParent!==null||el.getClientRects().length)}
 function fitDesc(el){const box=el.querySelector('.desc'),inner=el.querySelector('.desc-in');if(!box||!inner)return;const dy=Math.min(0,box.clientHeight-inner.scrollHeight);inner.style.setProperty('--dy',dy+'px');inner.style.setProperty('--dur',Math.max(3,-dy/14)+'s');if(!dy)inner.style.animation='none';else inner.style.animation=''}
-function setFocus(el){if(focused)focused.classList.remove('is-focus');focused=el||null;if(focused){focused.classList.add('is-focus');if(focused.classList.contains('tile'))fitDesc(focused);try{if(document.body.scrollHeight>innerHeight+2)focused.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
+function setFocus(el){if(focused)focused.classList.remove('is-focus');focused=el||null;if(focused){focused.classList.add('is-focus');if(focused.classList.contains('tile'))fitDesc(focused);try{focused.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
 function focusFirst(){const l=focusables();setFocus(l.find(e=>e.dataset.autofocus)||l[0]||null)}
 function paused(){return !!modal}
 function go(screen){if(current&&current.leave)current.leave();closeModal(true);current=screen;focused=null;app.replaceChildren();screen.render(app);if(!focused||!document.body.contains(focused))focusFirst()}
@@ -439,8 +440,8 @@ function closeModal(silent){if(!modal)return;const m=modal;modal=null;m.el.remov
 function move(dir){const list=focusables();if(!list.length)return;if(!focused||!list.includes(focused)){setFocus(list[0]);return}
   const a=focused.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=Infinity;
   for(const el of list){if(el===focused)continue;const b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2;let main,cross;
-    if(dir==='right'||dir==='left'){main=dir==='right'?bx-ax:ax-bx;if(main<=1)continue;cross=(b.top<a.bottom-1&&b.bottom>a.top+1)?0:Math.abs(by-ay)}
-    else{main=dir==='down'?by-ay:ay-by;if(main<=1)continue;cross=(b.left<a.right-1&&b.right>a.left+1)?Math.abs(bx-ax)*.15:Math.abs(bx-ax)}
+    if(dir==='right'||dir==='left'){main=dir==='right'?bx-ax:ax-bx;if(main<=1||(dir==='right'?b.right<=a.right+1:b.left>=a.left-1))continue;cross=(b.top<a.bottom-1&&b.bottom>a.top+1)?0:Math.abs(by-ay)}
+    else{main=dir==='down'?by-ay:ay-by;if(main<=1||(dir==='down'?b.bottom<=a.bottom+1:b.top>=a.top-1))continue;cross=(b.left<a.right-1&&b.right>a.left+1)?Math.abs(bx-ax)*.15:Math.abs(bx-ax)}
     const s=main+cross*3;if(s<bs){bs=s;best=el}}
   if(best){setFocus(best);sfx.move()}}
 
@@ -481,7 +482,7 @@ function showResults(game,opts,ps,scores,unit){const max=Math.max(...scores);con
   const order=ps.map((p,k)=>({p,s:scores[k]})).sort((a,b)=>b.s-a.s);
   const title=max<=0?'Nobody scored this time':win.length>1?'It’s a tie!':[h('span',{style:'color:'+win[0].color},win[0].name),' wins!'];
   openModal(m=>m.append(h('div',{class:'eyebrow'},game.name+' · final score'),h('h2',null,title),
-    h('div',{class:'ranks'},order.map((o,k)=>h('div',{class:'rank'+(o.s===max&&max>0?' top':''),style:'--pc:'+o.p.color},h('span',{class:'pos'},k+1),h('span',{class:'dot'}),h('span',{class:'nm'},o.p.name),h('span',{class:'sc'},o.s+' '+(o.s===1?({wins:'win',words:'word',pairs:'pair',boxes:'box',pts:'pt'}[unit]||unit):unit))))),
+    h('div',{class:'ranks'+(order.length>5?' many':'')},order.map((o,k)=>h('div',{class:'rank'+(o.s===max&&max>0?' top':''),style:'--pc:'+o.p.color},h('span',{class:'pos'},k+1),h('span',{class:'dot'}),h('span',{class:'nm'},o.p.name),h('span',{class:'sc'},o.s+' '+(o.s===1?({wins:'win',words:'word',pairs:'pair',boxes:'box',pts:'pt'}[unit]||unit):unit))))),
     max>0?h('p',{class:'muted'},(win.length>1?'Each winner':'The winner')+' earns a star in tonight’s standings.'):null,
     h('div',{class:'row'},btn('Play again',()=>go(game.play(opts)),'btn primary',true),btn('Pick another game',()=>go(Home(game.id)),'btn'))),
     {onBack:()=>go(Home(game.id))})}
@@ -663,7 +664,13 @@ const boxes={id:'boxes',name:'Box Grab',meta:'2–10 players',art:ART.boxes,
   const board=h('div',{class:'db'});const fs=Math.max(1,6/n).toFixed(2)+'rem';
   for(let r=0;r<n;r++)for(let c=0;c<n;c++){const el=h('div',{class:'box',style:'left:'+(P(c)+.6)+'%;top:'+(P(r)+.6)+'%;width:'+(step-1.2)+'%;height:'+(step-1.2)+'%;font-size:'+fs});B[r+'_'+c]={el,owner:-1};board.append(el)}
   const edgeEls={};
-  const mk=(id,cls,style)=>{const el=btn(h('div',{class:'ln'}),()=>take(id),'edge '+cls);el.style.cssText=style;edgeEls[id]=el;board.append(el)};
+  const mk=(id,cls,style)=>{const el=btn(h('div',{class:'ln'}),()=>take(id),'edge '+cls);el.style.cssText=style;edgeEls[id]=el;const [r,c]=id.slice(1).split('_').map(Number);el._y=id[0]==='h'?2*r:2*r+1;el._x=id[0]==='h'?2*c+1:2*c;byYX[el._y+'_'+el._x]=el;board.append(el)};
+  /* Remote movement on a staggered grid: rows alternate between horizontal and vertical lines. ◀ ▶ move along a row, ▲ ▼ step to the next row, staying in the same column. */
+  const byYX={};let wantX=1,lastDx=-1;
+  function moveEdge(k){const el=focused&&focused._y!=null?focused:edgeEls['h0_0'];let y=el._y,x=el._x,t=null;if(Math.abs(x-wantX)>1)wantX=x;
+   if(k==='left'||k==='right'){const d=k==='right'?2:-2;t=byYX[y+'_'+(x+d)];if(t){wantX=x+d;lastDx=d}}
+   else{const ny=y+(k==='down'?1:-1);const c=[wantX,wantX+(lastDx>0?1:-1),wantX-(lastDx>0?1:-1)];for(const nx of c){if(byYX[ny+'_'+nx]){t=byYX[ny+'_'+nx];break}}}
+   if(t){setFocus(t);sfx.move()}}
   for(let r=0;r<=n;r++)for(let c=0;c<n;c++)mk('h'+r+'_'+c,'h','left:'+(P(c)+step*.1)+'%;width:'+(step*.8)+'%;top:'+(P(r)-step*.15)+'%;height:'+(step*.3)+'%');
   for(let r=0;r<n;r++)for(let c=0;c<=n;c++)mk('v'+r+'_'+c,'v','top:'+(P(r)+step*.1)+'%;height:'+(step*.8)+'%;left:'+(P(c)-step*.15)+'%;width:'+(step*.3)+'%');
   for(let r=0;r<=n;r++)for(let c=0;c<=n;c++)board.append(h('div',{class:'dot-p',style:'left:'+P(c)+'%;top:'+P(r)+'%'}));
@@ -675,12 +682,12 @@ const boxes={id:'boxes',name:'Box Grab',meta:'2–10 players',art:ART.boxes,
    cand.forEach(([a,b])=>{if(full(a,b)&&B[a+'_'+b].owner<0){const bx=B[a+'_'+b];bx.owner=cur;bx.el.classList.add('own');bx.el.style.setProperty('--pc',ps[cur].color);bx.el.textContent=ps[cur].name.trim().charAt(0).toUpperCase();got++}});
    if(left===0){if(got)sc[cur]+=got;phase='over';sfx.good();status('Every line is drawn!');setTimeout(()=>showResults(boxes,o,ps,sc,'boxes'),900);return}
    if(got){sc[cur]+=got;sfx.good();status(h('span',{class:'pts'},'+'+got+(got>1?' boxes':' box')+'! Go again.'))}else{cur=(cur+1)%ps.length;sfx.tick();status()}}
-  return {render(r){r.append(F.root);status()},onBack:confirmQuit}}};
+  return {render(r){r.append(F.root);status()},onBack:confirmQuit,onKey(k){if(phase!=='play'||!/^(up|down|left|right)$/.test(k))return false;moveEdge(k);return true}}}};
 
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.2'.indexOf('__')===0?'dev':'1.2';
+const APP_VERSION='1.3'.indexOf('__')===0?'dev':'1.3';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
