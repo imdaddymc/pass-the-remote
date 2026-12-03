@@ -1178,6 +1178,8 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   /* ---- turns ---- */
   function mark(){ps.forEach((p,k)=>tk.cls(k,'me',k===cur&&!over));if(!over)tk.front(cur)}
   function turn(){if(over)return;busy=false;roster2();mark();
+   /* new player, fresh hand: clear last player's card so its draw animation can't replay when the panel is rebuilt */
+   card.classList.remove('flip');cardFace(null);
    if(stuck[cur]){const b=btn('Wiggle free',()=>{if(busy)return;stuck[cur]=false;tk.cls(cur,'stuck',false);sfx.tick();cur=(cur+1)%n;turn()},'btn primary big',true);
     panel.replaceChildren(turnHead(ps[cur],stuck[cur].wait),card,b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),stuck[cur].st);return}
    const b=btn('Draw a card',draw,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],lastCard),card,b);setFocus(b);
@@ -1194,7 +1196,7 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
    pos[who]=to;const pts=steps.map((i,k)=>k===steps.length-1?restPt(who,i):P(i));tk.hop(who,pts,stepMs);steps.forEach((i,k)=>later(()=>boing(k),stepMs*k));
    later(()=>arrive(who),stepMs*steps.length+120)}
   function arrive(who){roster2();const p=pos[who];
-   if(p>=L){over=true;busy=true;mark();tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
+   if(p>=L){over=true;busy=true;mark();tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));card.classList.remove('flip');panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
     later(()=>showResults(candy,o,ps,pos.slice(),'',s2=>s2>=L?'Summit!':(L-s2)+' to go'),2400);return}
    const sl=slides.find(x=>x.a===p);
    if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found the '+SLIDE_NAMES[slides.indexOf(sl)]+'! Wheee!'));whee(true);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
@@ -1380,7 +1382,7 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.10'.indexOf('__')===0?'dev':'1.10';
+const APP_VERSION='1.11'.indexOf('__')===0?'dev':'1.11';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
