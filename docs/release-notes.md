@@ -1,4 +1,9 @@
-**What's new in 1.8**: Sprinkle Dash, turnable board
+**What's new in 1.9**: Sprinkle Dash in 3D
+- The board is now a real 3D table-top: tilted away from you, with a wafer edge, and the pieces, landmarks and Cupcake Summit stand up on it with their names above them.
+- Pieces hop up into the air as they move, and treat cards fling them in a big arc.
+- Press ◀ or ▶ (or "Turn the board") to swing the board around 90° at a time and see behind anything tall that hides a piece.
+
+**1.8**: Sprinkle Dash, turnable board
 - **Turn the board**: press ◀ or ▶ (or the "Turn the board" button) to spin the bird's-eye board 90° at a time, so you can see past anything in the way. Names, pictures and pieces stay upright.
 - Pieces are now drawn above all the scenery, and the player whose turn it is gets a glowing ring.
 - **New traps**: Sticky Caramel appears only once. A Licorice Tangle also costs a turn, and a Sour Splash slides you back 3 spaces.
