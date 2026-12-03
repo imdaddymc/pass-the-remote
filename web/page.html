@@ -355,18 +355,29 @@ a.btn{text-decoration:none}
 .prow.on{background:var(--pc);color:var(--dark-ink)}.prow.on .dot{background:var(--dark-ink)}.prow.on .pv{color:var(--dark-ink)}
 .isle.bg.many .prow{padding:0 .5rem;font-size:.78rem;line-height:1.25}.isle.bg.many .plist-box{gap:.05rem;padding:.4rem .5rem}
 .isle.bg .isle-panel{align-items:stretch}
-.ccard{perspective:40rem;height:5.6rem}
+.ccard{perspective:40rem;height:5.6rem;display:grid;grid-template-columns:4.2rem minmax(0,1fr);gap:.8rem}
+.cc-deck{position:relative;height:100%}
+.cc-deck i{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:.6rem;border:.15rem solid #fff;background:repeating-linear-gradient(45deg,#ff7ac6 0 .45rem,#ffd1e6 .45rem .9rem);box-shadow:0 .15rem .3rem rgba(0,0,0,.35);transform:translate(calc(var(--k)*-.18rem),calc(var(--k)*-.22rem))}
+.cc-deck b{position:absolute;left:50%;bottom:-.1rem;transform:translate(-50%,40%);background:var(--dark-ink,#17142e);color:#fff;font-size:.75rem;border-radius:99px;padding:0 .45rem;z-index:5}
+.ccard.flip .cc-deck i:last-of-type{animation:ccpeel .9s ease-out}
+@keyframes ccpeel{0%{opacity:0}100%{opacity:1}}
 .isle.bg .isle-turn .nm{font-size:1.7rem}.isle.bg.many .isle-turn .nm{font-size:1.35rem}.isle.bg.many .isle-panel{gap:.4rem;padding:.6rem .8rem}.isle.bg.many .isle-panel>.btn.big{font-size:1.05rem;padding:.5rem 1rem}.isle.bg.many .isle-turn .muted{font-size:.85rem}
 .cc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.ccard.flip .cc-in{animation:ccflip .75s cubic-bezier(.3,1.4,.5,1)}
-@keyframes ccflip{0%{transform:rotateY(180deg) scale(.85)}60%{transform:rotateY(-12deg) scale(1.06)}100%{transform:rotateY(0) scale(1)}}
+.ccard.flip .cc-in{animation:ccdraw .95s cubic-bezier(.35,.1,.25,1);z-index:6}
+.cc-in{transform-origin:50% 50%}
+/* the top card lifts off the stack, swings over to the play spot and turns face up */
+@keyframes ccdraw{0%{transform:translate(var(--dx),var(--dy)) scale(var(--sx),var(--sy)) rotateY(180deg)}
+ 25%{transform:translate(calc(var(--dx) + .3rem),calc(var(--dy) - 1.6rem)) scale(var(--sx),var(--sy)) rotateY(180deg) rotateZ(-8deg)}
+ 55%{transform:translate(calc(var(--dx)*.35),-1.4rem) scale(.9,.95) rotateY(90deg) rotateZ(-3deg)}
+ 80%{transform:translate(0,0) scale(1.05) rotateY(-12deg)}
+ 100%{transform:translate(0,0) scale(1) rotateY(0)}}
 .cc-front,.cc-back{position:absolute;inset:0;border-radius:.9rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem}
 .cc-front{background:#fffaf0;color:var(--dark-ink);box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35)}
 .cc-back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ff7ac6 0 .7rem,#ffd1e6 .7rem 1.4rem)}
 .cc-blobs{display:flex;gap:.6rem}.cc-blobs .blob{width:2.6rem;height:2.6rem;border-radius:1rem;border:.18rem solid var(--dark-ink)}
 .cc-name{font-family:var(--display);font-weight:800;font-size:1.3rem}
 .cc-land svg{height:2.8rem;width:2.8rem}
-.isle.bg.many .ccard{height:4.2rem}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
+.isle.bg.many .ccard{height:4.2rem;grid-template-columns:3.2rem minmax(0,1fr)}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
 .die-row{display:flex;justify-content:center;padding:.3rem 0}
 .die{width:3.8rem;height:3.8rem;box-sizing:border-box;background:#fffaf0;border-radius:.9rem;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.6rem;gap:.2rem;box-shadow:0 .35rem 0 #c9bfe0,0 .6rem 1.2rem rgba(0,0,0,.35)}
 .die i.on{background:var(--dark-ink);border-radius:50%}
@@ -1150,11 +1161,18 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   const restPt=(k,i)=>{const others=pos.filter((p,j)=>j!==k&&p===i).length,o=spread(others,others+1,2.6),b=P(i);return [b[0]+o[0],b[1]+o[1]]};
   function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]>=L?'🧁 Summit':stuck[k]?'Stuck!':pos[k]===0?'Start':(L-pos[k])+' to go'})))}
   /* ---- the card ---- */
-  const card=h('div',{class:'ccard'},h('div',{class:'cc-in'},h('div',{class:'cc-back'}),h('div',{class:'cc-front'})));
+  const stack=h('div',{class:'cc-deck'}),slot=h('div',{class:'cc-in'},h('div',{class:'cc-back'}),h('div',{class:'cc-front'}));
+  const card=h('div',{class:'ccard'},stack,slot);
+  /* the face-down draw pile: a few cards high, thinning as it runs down */
+  function pile(){const k=Math.max(1,Math.min(5,Math.ceil(deck.length/14)));stack.replaceChildren(...[...Array(k)].map((x,j)=>h('i',{style:'--k:'+j})),h('b',null,String(deck.length)))}
   function cardFace(cd){const f=card.querySelector('.cc-front');if(!cd){f.replaceChildren(h('div',{class:'cc-name'},'Draw a card!'));return}
    if(cd.l!=null){const m=LANDMARKS[cd.l];f.replaceChildren(h('div',{class:'cc-land',html:'<svg viewBox="-6.2 -6.2 12.4 12.4">'+m.g+'</svg>'}),h('div',{class:'cc-name'},m.n));return}
    const c=CANDY[cd.c];f.replaceChildren(h('div',{class:'cc-blobs'},[...Array(cd.x)].map(()=>h('span',{class:'blob',style:'background:'+c.c}))),h('div',{class:'cc-name'},(cd.x>1?'Double ':'')+c.n))}
-  function flip(cd){cardFace(cd);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip')}
+  function flip(cd){cardFace(cd);pile();card.classList.remove('flip');
+   try{const a=stack.getBoundingClientRect(),b=slot.getBoundingClientRect();if(a.width&&b.width){const top=stack.querySelector('i:last-of-type'),t2=top?top.getBoundingClientRect():a;
+    slot.style.setProperty('--dx',((t2.left+t2.width/2)-(b.left+b.width/2)).toFixed(1)+'px');slot.style.setProperty('--dy',((t2.top+t2.height/2)-(b.top+b.height/2)).toFixed(1)+'px');
+    slot.style.setProperty('--sx',(t2.width/b.width).toFixed(3));slot.style.setProperty('--sy',(t2.height/b.height).toFixed(3))}}catch(e){}
+   void card.offsetWidth;card.classList.add('flip')}
   /* ---- turns ---- */
   function mark(){ps.forEach((p,k)=>tk.cls(k,'me',k===cur&&!over));if(!over)tk.front(cur)}
   function turn(){if(over)return;busy=false;roster2();mark();
@@ -1185,7 +1203,7 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
    if(tr){stuck[who]=tr;tk.cls(who,'stuck',true);sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));later(()=>{place();next()},900);return}
    place();next()}
   function next(){cur=(cur+1)%n;turn()}
-  return {render(r){r.append(F.root);place();cardFace(null);turn();fit()},onBack:confirmQuit,
+  return {render(r){r.append(F.root);place();cardFace(null);pile();turn();fit()},onBack:confirmQuit,
    onKey(k){if(k==='left'||k==='right'){turnBoard(k==='left'?-1:1);return true}return false},
    _debug:()=>({pos,stuck,L,kind,col,slides,land,cur,busy,over,rot})}}};
 

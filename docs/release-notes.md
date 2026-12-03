@@ -1,4 +1,7 @@
-**What's new in 1.9**: Sprinkle Dash in 3D
+**What's new in 1.10**: Sprinkle Dash card pile
+- A face-down pile of cards now sits next to the card spot, with a count of the cards left. Each draw lifts the top card off the pile, swings it over and flips it face up.
+
+**1.9**: Sprinkle Dash in 3D
 - The board is now a real 3D table-top: tilted away from you, with a wafer edge, and the pieces, landmarks and Cupcake Summit stand up on it with their names above them.
 - Pieces hop up into the air as they move, and treat cards fling them in a big arc.
 - Press ◀ or ▶ (or "Turn the board") to swing the board around 90° at a time and see behind anything tall that hides a piece.
