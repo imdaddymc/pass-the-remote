@@ -318,6 +318,11 @@ a.btn{text-decoration:none}
 /* board games: pieces, cards, die, confetti */
 .tok-in{transform-box:fill-box;transform-origin:center}
 .tok .ring{display:none}
+.up{transform:rotate(var(--up,0deg))}
+.cd-spin{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.45,.05,.3,1.15)}
+.cd-spin .up{transition:transform .7s cubic-bezier(.45,.05,.3,1.15)}
+.tok.me .ring{display:block;animation:ringPulse .8s ease-in-out infinite alternate}
+.btn.turnb{font-size:.95rem;padding:.2rem .9rem;line-height:1.3}
 .tok.sel .ring{display:block;animation:ringPulse .8s ease-in-out infinite alternate}
 @keyframes ringPulse{to{opacity:.35}}
 .tok.can .tok-in{animation:bob .6s ease-in-out infinite alternate}
@@ -969,7 +974,7 @@ function buddy(c,r){const f=n=>(n*r).toFixed(2);return '<circle class="ring" r="
 /* a layer of pieces inside an <svg>; positions are in the svg's own units. Moves are animated (bouncy hops, glides) but
    game logic never waits on an animation: it uses later() timers of the same length. */
 function pieceLayer(svgRoot,colors,r){const g=document.createElementNS(SVGNS,'g');svgRoot.appendChild(g);const at=[];
- const els=colors.map((c,i)=>{const e=document.createElementNS(SVGNS,'g');e.setAttribute('class','tok');const inner=document.createElementNS(SVGNS,'g');inner.setAttribute('class','tok-in');inner.innerHTML=buddy(c,r);e.appendChild(inner);g.appendChild(e);at[i]=[0,0];return e});
+ const els=colors.map((c,i)=>{const e=document.createElementNS(SVGNS,'g');e.setAttribute('class','tok');const up=document.createElementNS(SVGNS,'g');up.setAttribute('class','up');const inner=document.createElementNS(SVGNS,'g');inner.setAttribute('class','tok-in');inner.innerHTML=buddy(c,r);up.appendChild(inner);e.appendChild(up);g.appendChild(e);at[i]=[0,0];return e});
  const T=(x,y,extra)=>'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'+(extra||'');
  function stop(i){try{els[i].getAnimations().forEach(a=>a.cancel())}catch(e){}}
  function set(i,x,y){stop(i);at[i]=[x,y];els[i].style.transform=T(x,y)}
@@ -985,7 +990,7 @@ function pieceLayer(svgRoot,colors,r){const g=document.createElementNS(SVGNS,'g'
    if(style==='spin')t=' rotate('+Math.round(o*720)+'deg)';else if(style==='wiggle')t=' rotate('+(k%2?14:-14)+'deg)';else if(style==='climb')t=' rotate('+(k%2?6:-6)+'deg) scale(1.05)';
    fr.push({x:p[0],y:p[1],t,o})});fr[fr.length-1].t='';anim(i,fr,ms,'ease-in-out')}
  function cls(i,c,on){els[i].classList.toggle(c,!!on)}
- return {els,set,hop,glide,cls,at:i=>at[i].slice()}}
+ return {els,set,hop,glide,cls,front,at:i=>at[i].slice()}}
 /* place several pieces sharing one spot in a small ring so they stay visible */
 function spread(k,count,r){if(count<=1)return [0,0];const a=k/count*Math.PI*2-Math.PI/2,d=r*(count>4?1.05:.8);return [Math.cos(a)*d,Math.sin(a)*d]}
 function bezierPts(p0,c1,c2,p1,n){const out=[];for(let k=1;k<=n;k++){const t=k/n,u=1-t;out.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]])}return out}
@@ -1004,14 +1009,23 @@ function turnHead(p,line){return h('div',{class:'isle-turn',style:'--pc:'+p.colo
 
 /* ---- Sprinkle Dash (candy color-card race) ---- */
 const CANDY=[{n:'Cherry',c:'#ff5d73'},{n:'Orange',c:'#ff9f43'},{n:'Lemon',c:'#ffd84d'},{n:'Mint',c:'#5fdc8b'},{n:'Berry',c:'#4fb3ff'},{n:'Grape',c:'#b48cff'}];
-const LANDMARKS=[{n:'Toffee Town',c:'#c9864a',g:'<path d="M-3 2.6V-.4L0-3 3-.4V2.6Z" fill="#7a4a1e"/><rect x="-.8" y=".4" width="1.6" height="2.2" fill="#ffe3b0"/>'},
- {n:'Jellybean Junction',c:'#ff7ac6',g:'<ellipse cx="-1.6" cy=".6" rx="1.3" ry=".9" fill="#ff5d73" transform="rotate(-25 -1.6 .6)"/><ellipse cx="1.4" cy="1" rx="1.3" ry=".9" fill="#5fdc8b" transform="rotate(20 1.4 1)"/><ellipse cx="0" cy="-1.4" rx="1.3" ry=".9" fill="#ffd84d"/>'},
- {n:'Marshmallow Meadow',c:'#bfe8c9',g:'<rect x="-2.8" y="-.6" width="2.4" height="2.8" rx=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".3"/><rect x=".4" y="-1.8" width="2.4" height="2.8" rx=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".3"/>'},
- {n:'Sherbet Shore',c:'#7fd3ff',g:'<path d="M-3 1.6Q-1.5 .4 0 1.6T3 1.6" stroke="#fff" stroke-width=".7" fill="none"/><circle cx="0" cy="-1.2" r="1.7" fill="#ffb38a"/><circle cx="-.6" cy="-1.7" r=".5" fill="#fff" opacity=".7"/>'}];
+const LANDMARKS=[{n:'Toffee Town',c:'#c9864a',g:'<path d="M-3.4-1.2L-5.8-3.2-5.2 0-5.8 3.2-3.4 1.2ZM3.4-1.2L5.8-3.2 5.2 0 5.8 3.2 3.4 1.2Z" fill="#ffd84d" stroke="#17142e" stroke-width=".35" stroke-linejoin="round"/><ellipse rx="3.9" ry="3.3" fill="#c9864a" stroke="#17142e" stroke-width=".4"/><path d="M-2.3.3L0-2 2.3.3Z" fill="#7a4a1e"/><rect x="-1.7" y=".3" width="3.4" height="2" fill="#f2c98a"/><rect x="-.45" y="1" width=".9" height="1.3" fill="#7a4a1e"/><ellipse cx="-2" cy="-2" rx="1" ry=".45" fill="#fff" opacity=".5"/>'},
+ {n:'Jellybean Junction',c:'#ff7ac6',g:'<path d="M-4.4-.4C-4.4-3.2-2-4-.4-3S2-3.8 3.6-3 5.2 1.2 2.6 2.4-4.4 2.8-4.4-.4Z" fill="#ff7ac6" stroke="#17142e" stroke-width=".4"/><ellipse cx="-2.2" cy="-1.8" rx="1.2" ry=".5" fill="#fff" opacity=".6" transform="rotate(-12 -2.2 -1.8)"/><ellipse cx="-3.4" cy="3.6" rx="1.5" ry=".9" fill="#5fdc8b" stroke="#17142e" stroke-width=".3" transform="rotate(-20 -3.4 3.6)"/><ellipse cx="3.6" cy="3.6" rx="1.5" ry=".9" fill="#ffd84d" stroke="#17142e" stroke-width=".3" transform="rotate(25 3.6 3.6)"/>'},
+ {n:'Marshmallow Meadow',c:'#bfe8c9',g:'<path d="M-3.4-2.6V2.2Q-3.4 3.6 0 3.6T3.4 2.2V-2.6Z" fill="#fff" stroke="#b9a6e6" stroke-width=".4"/><ellipse cy="-2.6" rx="3.4" ry="1.4" fill="#ffe6f2" stroke="#b9a6e6" stroke-width=".4"/><path d="M-5.4 4.4Q-4.8 2-4.1 4Q-3.4 1.6-2.7 3.8H2.7Q3.4 1.6 4.1 4Q4.8 2 5.4 4.4Z" fill="#5fdc8b" stroke="#2f9d5c" stroke-width=".3"/><circle cx="4.4" cy="1.4" r=".8" fill="#ffd84d"/><circle cx="-4.4" cy="1.6" r=".7" fill="#ff7ac6"/>'},
+ {n:'Sherbet Shore',c:'#7fd3ff',g:'<path d="M-5.6 4.6Q-4.2 3.4-2.8 4.6T0 4.6 2.8 4.6 5.6 4.6" stroke="#4fb3ff" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M-3.2.6H3.2L2.2 3.9H-2.2Z" fill="#4fb3ff" stroke="#17142e" stroke-width=".35"/><circle cy="-1.4" r="3.2" fill="#ffb38a" stroke="#17142e" stroke-width=".35"/><path d="M-2.4-1.6Q-1 0 .4-1.8T2.8-1" stroke="#ff7ac6" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-1.8-3.4Q-.6-4 .6-3.6" stroke="#fff" stroke-width=".55" fill="none" opacity=".7" stroke-linecap="round"/>'}];
+/* traps: each one appears once on the trail, and each looks like what it is */
+const TRAPS=[{n:'Sticky Caramel',bg:'#7a3f0c',land:' squelched into Sticky Caramel! Stuck for a turn.',wait:'Stuck in Sticky Caramel! You miss this turn.',st:' is stuck in Sticky Caramel',
+  g:'<path d="M-3.6-2.6H3.6V1.4C3.6 2.8 2.9 3 2.5 2.1 2.1 3.8 1 4 .6 2.6 0 4.1-1.1 3.8-1.1 2.5-1.6 3.6-2.8 3.4-2.9 2.1-3.5 2.8-3.6 2.4-3.6 1.4Z" fill="url(#cdCaramel)" stroke="#5c300a" stroke-width=".4"/><path d="M-3.6-2.6L-2.6-3.8H2.8L3.6-2.6Z" fill="#f0b066" stroke="#5c300a" stroke-width=".4" stroke-linejoin="round"/><path d="M-2.6-1.6V.6" stroke="#ffd9a0" stroke-width=".6" stroke-linecap="round" opacity=".8"/>'},
+ {n:'Licorice Tangle',bg:'#8f1230',land:' got caught in a Licorice Tangle! Stuck for a turn.',wait:'Caught in a Licorice Tangle! You miss this turn.',st:' is tangled in licorice',
+  g:'<path d="M-3.4 3C-4.4-1.6 3.4-4 2.8.2S-3 2.6-1.4-1.8 3.8-2.2 3.4 3" stroke="#5c0a1c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-3.4 3C-4.4-1.6 3.4-4 2.8.2S-3 2.6-1.4-1.8 3.8-2.2 3.4 3" stroke="#e0284a" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M-3.4 3C-4.4-1.6 3.4-4 2.8.2S-3 2.6-1.4-1.8 3.8-2.2 3.4 3" stroke="#ff8aa0" stroke-width=".45" fill="none" stroke-dasharray=".5 .8"/>'},
+ {n:'Sour Splash',bg:'#4d7a0a',back:3,land:' slipped in a Sour Splash! Whoosh, back 3 spaces.',
+  g:'<path d="M-3.8.6C-4-2.4-1.6-3.6.4-3.1S4.2-2 3.8.4 2.6 3.6 0 3.2-3.6 3.1-3.8.6Z" fill="#b6f03c" stroke="#4d7a0a" stroke-width=".4"/><path d="M-2 -.6l.8.5-.8.5M2-.6l-.8.5.8.5" stroke="#17142e" stroke-width=".35" fill="none" stroke-linecap="round"/><path d="M-1.2 1.6q.4-.5.8 0t.8 0 .8 0" stroke="#17142e" stroke-width=".3" fill="none" stroke-linecap="round"/><rect x="-2.8" y="-2.2" width=".5" height=".5" fill="#fff" transform="rotate(20 -2.5 -2)"/><rect x="2.2" y="-1.8" width=".45" height=".45" fill="#fff"/><rect x="1" y="2.2" width=".4" height=".4" fill="#fff"/>'}];
+const SLIDE_NAMES=['Rainbow Ribbon','Glimmer Glide'];
+const RAINBOW_TILE='<path d="M-3.9 1.4A3.9 3.9 0 0 1 3.9 1.4Z" fill="#fff" opacity=".9"/>'+[['#ff5d73',3.4],['#ffd84d',2.7],['#5fdc8b',2],['#4fb3ff',1.3]].map(([c,r])=>'<path d="M'+(-r)+' 1.4A'+r+' '+r+' 0 0 1 '+r+' 1.4" stroke="'+c+'" stroke-width=".75" fill="none"/>').join('')+'<ellipse cx="-3.1" cy="1.8" rx="1.4" ry=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".25"/><ellipse cx="3.1" cy="1.8" rx="1.4" ry=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".25"/>';
 const ART_CANDY='<svg viewBox="0 0 120 84"><path d="M14 66C30 66 30 44 48 44S66 24 86 24 104 12 108 12" stroke="#f6f1e7" stroke-width="9" fill="none" stroke-linecap="round"/><g stroke="#17142e" stroke-width="1.5"><rect x="9" y="60" width="11" height="11" rx="3" fill="#ff5d73"/><rect x="26" y="52" width="11" height="11" rx="3" fill="#ffd84d"/><rect x="42" y="38" width="11" height="11" rx="3" fill="#5fdc8b"/><rect x="60" y="32" width="11" height="11" rx="3" fill="#4fb3ff"/><rect x="78" y="18" width="11" height="11" rx="3" fill="#b48cff"/></g><path d="M98 20h14l-2 12h-10z" fill="#ff9f43" stroke="#17142e" stroke-width="1.5"/><circle cx="105" cy="16" r="6" fill="#ff7ac6" stroke="#17142e" stroke-width="1.5"/><circle cx="105" cy="9" r="2.4" fill="#ff5d73"/><circle cx="31" cy="44" r="6" fill="#ffc24b" stroke="#17142e" stroke-width="1.5"/><circle cx="29" cy="43" r="1.2" fill="#17142e"/><circle cx="33" cy="43" r="1.2" fill="#17142e"/></svg>';
 const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY,
  blurb:'Draw color cards and hop along a sugary trail to Cupcake Summit. Great for little ones: no reading needed.',
- rules:['Press OK to draw a card, then hop to the next space of that color. Two blobs on the card means the second one.','Treat cards zoom you to a landmark, even one behind you!','Land on a rainbow slide to whizz ahead. Land in caramel and you’re stuck for a turn.','First to Cupcake Summit wins.'],
+ rules:['Press OK to draw a card and hop to the next space of that color (two blobs: the second one).','Treat cards zoom you to a landmark, even one behind you!','Rainbow slides whizz you ahead. Caramel or licorice costs a turn; a sour splash sends you back 3.','First to Cupcake Summit wins.'],
  options:()=>[{key:'len',label:'Trail length',values:[48,84],labels:['Short (48 spaces)','Long (84 spaces)'],def:1}],
  play(o){const ps=roster(),n=ps.length,L=o.len||84,per=12,rows=Math.ceil(L/per),GX=11,GY=13.5,TOP=24;
   const P=i=>{if(i>=L){const q=P(L-1);return [q[0],q[1]-GY]}const r=Math.floor(i/per),c=i%per,col=r%2?per-1-c:c;return [9+col*GX,TOP+(rows-1-r)*GY]};
@@ -1019,13 +1033,13 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   const used=new Set([0]);const take=f=>{let i=Math.max(2,Math.min(L-3,Math.round(L*f)));while(used.has(i)||used.has(i-1)||used.has(i+1))i++;used.add(i);return i};
   const land=LANDMARKS.map((m,k)=>Object.assign({i:take([.13,.36,.58,.8][k])},m));
   const slides=[[take(.2),.17],[take(.62),.15]].map(([a,d])=>{let b=Math.min(L-4,a+Math.round(L*d));while(used.has(b))b++;used.add(b);return {a,b}});
-  const sticky=[take(.29),take(.48),take(.9)];
-  const kind={},col={};land.forEach((m,k)=>kind[m.i]='land'+k);sticky.forEach(i=>kind[i]='sticky');let ck=0;
+  const traps=[take(.29),take(.48),take(.9)];/* caramel, sour, licorice */const trapOf=[0,2,1];
+  const kind={},col={};land.forEach((m,k)=>kind[m.i]='land'+k);traps.forEach((i,k)=>kind[i]='trap'+trapOf[k]);let ck=0;
   for(let i=1;i<L;i++){if(kind[i]&&kind[i].indexOf('land')===0)continue;col[i]=ck%6;ck++}
   /* deck: 8 single + 2 double of each color, plus one treat card per landmark */
   let deck=[];const fresh=()=>{deck=[];CANDY.forEach((c,k)=>{for(let j=0;j<8;j++)deck.push({c:k,x:1});for(let j=0;j<2;j++)deck.push({c:k,x:2})});land.forEach((m,k)=>deck.push({l:k}));shuffle(deck)};fresh();
   const pos=ps.map(()=>0),stuck=ps.map(()=>false);let cur=0,busy=false,over=false,lastCard=null;
-  const F=frame('Sprinkle Dash',[['OK','Draw a card'],['BACK','Menu']]);
+  const F=frame('Sprinkle Dash',[['◀ ▶','Turn the board'],['OK','Draw a card'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
   F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
   /* ---- board picture: a static illustrated layer, plus a light overlay that holds the only moving scenery (cheap to repaint on TV hardware) ---- */
@@ -1050,54 +1064,62 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   let road='M'+P(0).join(' ');for(let i=1;i<=L;i++)road+='L'+P(i).join(' ');
   s+='<path d="'+road+'" stroke="rgba(90,50,20,.35)" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 1)"/><path d="'+road+'" stroke="#a8692c" stroke-width="10.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#f2c98a" stroke-width="9.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#d9a35e" stroke-width="9.4" fill="none" stroke-dasharray=".5 1.6"/>';
   const slideCurve=sl=>{const a=P(sl.a),b=P(sl.b),mx=(a[0]+b[0])/2,dx=mx<W/2?-1:1;return [a,[a[0]+dx*16,a[1]-4],[b[0]+dx*16,b[1]+4],b]};
-  const banner=(x,y,t,bg)=>{const w=t.length*1.45+3;return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><rect x="'+(-w/2).toFixed(2)+'" y="-1.9" width="'+w.toFixed(2)+'" height="3.6" rx="1.8" fill="'+(bg||'#17142e')+'" opacity=".88"/><text y=".95" font-size="2.5" font-weight="800" text-anchor="middle" fill="#fff">'+t+'</text></g>'};
-  const labels=[];
+  const banner=(x,y,dy,t,bg)=>{const w=t.length*1.45+3;return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="up"><g transform="translate(0 '+dy+')"><rect x="'+(-w/2).toFixed(2)+'" y="-1.9" width="'+w.toFixed(2)+'" height="3.6" rx="1.8" fill="'+(bg||'#17142e')+'" opacity=".88"/><text y=".95" font-size="2.5" font-weight="800" text-anchor="middle" fill="#fff">'+t+'</text></g></g></g>'};
+  const labels=[];let tops='';/* landmark pictures sit above the slides */
   for(let i=0;i<L;i++){const [x,y]=P(i);
-   if(i===0){s+='<g transform="translate('+x+' '+y+')"><rect x="-5.2" y="-4.2" width="10.4" height="9.4" rx="2.4" fill="rgba(0,0,0,.25)" transform="translate(0 .9)"/><rect x="-5.2" y="-4.6" width="10.4" height="9.4" rx="2.4" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/>';
+   if(i===0){s+='<g transform="translate('+x+' '+y+')"><rect x="-5.2" y="-4.2" width="10.4" height="9.4" rx="2.4" fill="rgba(0,0,0,.25)" transform="translate(0 .9)"/><g class="up"><rect x="-5.2" y="-4.6" width="10.4" height="9.4" rx="2.4" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/>';
     for(let a2=0;a2<4;a2++)for(let b2=0;b2<2;b2++)s+='<rect x="'+(-4.4+a2*2.2)+'" y="'+(-3.8+b2*1.5)+'" width="1.1" height=".75" fill="#17142e" transform="translate('+((b2%2)*1.1)+' 0)"/>';
-    s+='<text y="3.3" font-size="2.7" font-weight="800" text-anchor="middle" fill="#17142e">START</text></g>';continue}
+    s+='<text y="3.3" font-size="2.7" font-weight="800" text-anchor="middle" fill="#17142e">START</text></g></g>';continue}
    const k=kind[i];
    if(k&&k.indexOf('land')===0){const m=land[+k.slice(4)];
-    s+='<g transform="translate('+x+' '+y+')"><circle r="6.6" fill="rgba(0,0,0,.25)" transform="translate(0 1)"/><circle r="6.6" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/><circle r="5.5" fill="'+m.c+'"/><circle r="5.5" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray="1 1.1" opacity=".8"/><path d="M-4.2-2.6A5 5 0 0 1 2.4-4.6" stroke="#fff" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/><g transform="scale(1.3)">'+m.g+'</g></g>';
-    labels.push(banner(x,y-8.4,m.n));continue}
+    tops+='<g transform="translate('+x+' '+y+')"><circle r="6.4" fill="#fffaf0" opacity=".6"/><circle r="6.4" fill="none" stroke="'+m.c+'" stroke-width=".5" stroke-dasharray="1.2 1"/><g class="up"><g transform="translate(0 .6) scale(1.12)" opacity=".3"><g transform="scale(1 .3) translate(0 14)"><ellipse rx="5" ry="3" fill="#000"/></g></g><g transform="scale(1.12)">'+m.g+'</g></g></g>';
+    labels.push(banner(x,y,-8.4,m.n));continue}
    const ci=col[i],c=CANDY[ci].c;
    s+='<g transform="translate('+x+' '+y+')"><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="'+mixHex(c,'#000000',.45)+'" transform="translate(0 .9)"/><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="url(#cg'+ci+')" stroke="'+mixHex(c,'#000000',.5)+'" stroke-width=".45"/><rect x="-3.3" y="-3.6" width="4.4" height="1.4" rx=".7" fill="#fff" opacity=".55"/><circle cx="2.4" cy="-2.7" r=".45" fill="#fff" opacity=".6"/>';
    for(let q=0;q<2;q++)s+='<rect x="'+(-2.6+rnd()*4.4).toFixed(2)+'" y="'+(-.6+rnd()*3).toFixed(2)+'" width="1.1" height=".38" rx=".19" fill="#fff" opacity=".55" transform="rotate('+Math.round(rnd()*180)+' '+x*0+' 0)"/>';
    s+='</g>';
-   if(k==='sticky'){s+='<g transform="translate('+x+' '+y+')"><path d="M-5.4-.6C-5.6-3.6-3.4-5.2 0-5S5.8-3 5.4-.2 4.4 4.6 2 4.4C1 5.6-1.6 5.8-2.6 4.6-4.8 4.8-5.2 2-5.4-.6Z" fill="url(#cdCaramel)" stroke="#5c300a" stroke-width=".45"/><path d="M-3.4-3.2C-2-4.2.6-4.2 2-3.6" stroke="#ffd9a0" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="2.6" cy="-1.6" r=".7" fill="#ffd9a0" opacity=".6"/></g>';labels.push(banner(x,y-6.8,'sticky caramel','#7a3f0c'))}
-   if(slides.some(sl=>sl.a===i))labels.push(banner(x,y-6.8,'slide!','#d6337a'))}
+   if(k&&k.indexOf('trap')===0){const tr=TRAPS[+k.slice(4)];s+='<g transform="translate('+x+' '+y+')"><g class="up"><g transform="scale(.88)">'+tr.g+'</g></g></g>';labels.push(banner(x,y,-6.8,tr.n,tr.bg))}
+   const si=slides.findIndex(sl=>sl.a===i);if(si>=0){s+='<g transform="translate('+x+' '+y+')"><g class="up">'+RAINBOW_TILE+'</g></g>';labels.push(banner(x,y,-6.8,SLIDE_NAMES[si],'#d6337a'))}}
   slides.forEach(sl=>{const [a,c1,c2,b]=slideCurve(sl),d='M'+a.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+b.join(' ');
    s+='<path d="'+d+'" stroke="rgba(0,0,0,.25)" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(0 1)"/><path d="'+d+'" stroke="#fff" stroke-width="6.8" fill="none" stroke-linecap="round"/>';
    ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.15" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
   const [fx,fy]=P(L);
   s+='<path d="M'+(fx-11)+' '+(fy+6)+'Q'+fx+' '+(fy-4)+' '+(fx+11)+' '+(fy+6)+'Z" fill="#fff3fa" stroke="#f3a6cf" stroke-width=".5"/>';
   let s2='';
-  s2+='<g transform="translate('+fx+' '+(fy-1.4)+') scale(1.2)"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".45"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".4"/><path d="M-1.6-3.6Q0-4.6 1.4-3.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".7"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".35"/><circle cx="-.4" cy="-6.4" r=".35" fill="#fff" opacity=".8"/><path d="M0-7.2Q.6-8.6 1.6-8.8" stroke="#3c8a3c" stroke-width=".35" fill="none"/></g>';
-  s+=s2+labels.join('')+banner(fx,fy-11.5,'Cupcake Summit','#c2185b')+'</g></svg>';
+  s2+='<g transform="translate('+fx+' '+(fy-3.6)+')"><g class="up"><g transform="translate(0 2.2) scale(1.2)"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".45"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".4"/><path d="M-1.6-3.6Q0-4.6 1.4-3.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".7"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".35"/><circle cx="-.4" cy="-6.4" r=".35" fill="#fff" opacity=".8"/><path d="M0-7.2Q.6-8.6 1.6-8.8" stroke="#3c8a3c" stroke-width=".35" fill="none"/></g></g></g>';
+  s+=tops+s2+'</g>'+labels.join('')+banner(fx,fy-1.4,-10.1,'Cupcake Summit','#c2185b')+'</svg>';
   /* ambient overlay: drifting clouds, twinkling sparkles, flowing slides, bubbling caramel, the glowing cupcake */
   let a='<svg class="amb" viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="cdClip2"><rect x="-3" y="-5" width="'+(W+6)+'" height="'+(H+8)+'" rx="5"/></clipPath></defs><g clip-path="url(#cdClip2)">';
   [[W*.3,1,1,38],[W*.72,-1.5,.8,46],[W*.52,8,.6,31]].forEach(([x,y,sc,d],k)=>{a+='<g class="amb-cloud" style="--d:'+d+'s;animation-delay:-'+(k*9)+'s"><g transform="translate('+x.toFixed(1)+' '+y+') scale('+sc+')" opacity=".9"><ellipse cx="0" cy="0" rx="6" ry="2.6" fill="#fff"/><circle cx="-2.4" cy="-1.4" r="2.4" fill="#fff"/><circle cx="1.4" cy="-2" r="3" fill="#fff"/><ellipse cx="0" cy="1" rx="5.6" ry="1" fill="#e9e0ff"/></g></g>'});
   for(let k=0;k<12;k++){const x=rnd()*W,y=rnd()<.5?-3.5+rnd()*5:TOP-GY*.5+Math.floor(rnd()*(rows-1))*GY+rnd()*2;a+='<path class="twinkle" style="animation-delay:-'+(rnd()*2.6).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+(x+1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.3).toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+(x-1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Z" fill="#fff"/>'}
   slides.forEach(sl=>{const [p0,c1,c2,p1]=slideCurve(sl);a+='<path class="flow" d="M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ')+'" stroke="#fff" stroke-width=".9" stroke-dasharray=".1 3.5" stroke-linecap="round" fill="none"/>'});
-  sticky.forEach(i=>{const [x,y]=P(i);[[-2,1,0],[1.4,2.2,.8],[3,-.4,1.5]].forEach(([dx,dy,dl])=>{a+='<circle class="bubble" style="animation-delay:-'+dl+'s" cx="'+(x+dx)+'" cy="'+(y+dy)+'" r=".6" fill="#ffd9a0" stroke="#8f4f12" stroke-width=".2"/>'})});
+  traps.forEach((i,k)=>{if(trapOf[k]===1)return;const sour=trapOf[k]===2,[x,y]=P(i);[[-2,1,0],[1.4,2.2,.8],[3,-.4,1.5]].forEach(([dx,dy,dl])=>{a+='<circle class="bubble" style="animation-delay:-'+dl+'s" cx="'+(x+dx)+'" cy="'+(y+dy)+'" r=".6" fill="'+(sour?'#eaffb0':'#ffd9a0')+'" stroke="'+(sour?'#4d7a0a':'#8f4f12')+'" stroke-width=".2"/>'})});
   for(let k=0;k<6;k++){const an=k/6*Math.PI*2,x=fx+Math.cos(an)*8.5,y=fy-1+Math.sin(an)*6.5;a+='<path class="twinkle" style="animation-delay:-'+(k*.43).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.1).toFixed(1)+'L'+(x+.3).toFixed(1)+' '+(y-.3).toFixed(1)+' '+(x+1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x+.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.1).toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+(x-1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y-.3).toFixed(1)+'Z" fill="#ffd84d"/>'}
   [-1,1].forEach(sd=>{a+='<g transform="translate('+(fx+sd*7.2)+' '+(fy+2)+')"><path d="M0 0V-7" stroke="#7a4a1e" stroke-width=".45"/><path class="flag" d="M0-7L'+(sd*3.6)+' -6 0-5Z" fill="'+(sd<0?'#4fb3ff':'#ffd84d')+'" stroke="#17142e" stroke-width=".25"/></g>'});
   a+='</g></svg>';
-  map.innerHTML=s+a;
-const svg=map.firstChild;const tk=pieceLayer(svg,ps.map(p=>p.color),2.2);
+  const spin=h('div',{class:'cd-spin'});spin.innerHTML=s+a;map.append(spin);
+  /* pieces live in the top layer so no scenery, label or cupcake can ever cover them */
+  const tk=pieceLayer(spin.lastChild,ps.map(p=>p.color),2.2);
+  /* bird's-eye turning: the whole board spins 90° at a time; names, pictures and pieces counter-spin so they stay upright */
+  let rot=0;const AR=(W+6)/(H+8);
+  function fit(){const r=map.getBoundingClientRect(),cw=r.width,ch=r.height;if(!cw||!ch)return;const rw=Math.min(cw,ch*AR),rh=rw/AR,q=((rot/90)%2+2)%2;
+   const sc=q?Math.min(1,cw/rh,ch/rw):1;spin.style.transform='rotate('+rot+'deg) scale('+sc.toFixed(3)+')';spin.style.setProperty('--up',(-rot)+'deg')}
+  function turnBoard(d){rot+=d*90;sfx.move();fit()}
+  F.chips.append(h('button',{class:'btn turnb',type:'button',tabindex:'-1',onclick:()=>turnBoard(1)},'⟳ Turn the board'));
   function place(){const groups={};pos.forEach((p,k)=>{(groups[p]=groups[p]||[]).push(k)});for(const p in groups)groups[p].forEach((k,j)=>{const b=P(+p),o=spread(j,groups[p].length,2.6);tk.set(k,b[0]+o[0],b[1]+o[1])})}
   const restPt=(k,i)=>{const others=pos.filter((p,j)=>j!==k&&p===i).length,o=spread(others,others+1,2.6),b=P(i);return [b[0]+o[0],b[1]+o[1]]};
   function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]>=L?'🧁 Summit':stuck[k]?'Stuck!':pos[k]===0?'Start':(L-pos[k])+' to go'})))}
   /* ---- the card ---- */
   const card=h('div',{class:'ccard'},h('div',{class:'cc-in'},h('div',{class:'cc-back'}),h('div',{class:'cc-front'})));
   function cardFace(cd){const f=card.querySelector('.cc-front');if(!cd){f.replaceChildren(h('div',{class:'cc-name'},'Draw a card!'));return}
-   if(cd.l!=null){const m=LANDMARKS[cd.l];f.replaceChildren(h('div',{class:'cc-land',html:'<svg viewBox="-6 -6 12 12"><circle r="5.6" fill="'+m.c+'" stroke="#17142e" stroke-width=".5"/>'+m.g+'</svg>'}),h('div',{class:'cc-name'},m.n));return}
+   if(cd.l!=null){const m=LANDMARKS[cd.l];f.replaceChildren(h('div',{class:'cc-land',html:'<svg viewBox="-6.2 -6.2 12.4 12.4">'+m.g+'</svg>'}),h('div',{class:'cc-name'},m.n));return}
    const c=CANDY[cd.c];f.replaceChildren(h('div',{class:'cc-blobs'},[...Array(cd.x)].map(()=>h('span',{class:'blob',style:'background:'+c.c}))),h('div',{class:'cc-name'},(cd.x>1?'Double ':'')+c.n))}
   function flip(cd){cardFace(cd);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip')}
   /* ---- turns ---- */
-  function turn(){if(over)return;busy=false;roster2();
+  function mark(){ps.forEach((p,k)=>tk.cls(k,'me',k===cur&&!over));if(!over)tk.front(cur)}
+  function turn(){if(over)return;busy=false;roster2();mark();
    if(stuck[cur]){const b=btn('Wiggle free',()=>{if(busy)return;stuck[cur]=false;tk.cls(cur,'stuck',false);sfx.tick();cur=(cur+1)%n;turn()},'btn primary big',true);
-    panel.replaceChildren(turnHead(ps[cur],'Stuck in caramel! You miss this turn.'),card,b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),' is stuck in sticky caramel');return}
+    panel.replaceChildren(turnHead(ps[cur],stuck[cur].wait),card,b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),stuck[cur].st);return}
    const b=btn('Draw a card',draw,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],lastCard),card,b);setFocus(b);
    F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · draw a card')}
   function target(cd,from){if(cd.l!=null)return land[cd.l].i;let hits=0;for(let i=from+1;i<L;i++){if(col[i]===cd.c&&kind[i]!=='x'){hits++;if(hits===cd.x)return i}}return L}
@@ -1112,15 +1134,20 @@ const svg=map.firstChild;const tk=pieceLayer(svg,ps.map(p=>p.color),2.2);
    pos[who]=to;const pts=steps.map((i,k)=>k===steps.length-1?restPt(who,i):P(i));tk.hop(who,pts,stepMs);steps.forEach((i,k)=>later(()=>boing(k),stepMs*k));
    later(()=>arrive(who),stepMs*steps.length+120)}
   function arrive(who){roster2();const p=pos[who];
-   if(p>=L){over=true;busy=true;tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
+   if(p>=L){over=true;busy=true;mark();tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
     later(()=>showResults(candy,o,ps,pos.slice(),'',s2=>s2>=L?'Summit!':(L-s2)+' to go'),2400);return}
    const sl=slides.find(x=>x.a===p);
-   if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found a rainbow slide! Wheee!'));whee(true);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
+   if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found the '+SLIDE_NAMES[slides.indexOf(sl)]+'! Wheee!'));whee(true);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
     tk.glide(who,bezierPts(a,c1,c2,end,18),1100,'spin');later(()=>{place();next()},1250);return}
-   if(kind[p]==='sticky'){stuck[who]=true;tk.cls(who,'stuck',true);sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' squelched into caramel! Stuck for a turn.'));later(()=>{place();next()},900);return}
+   const tr=kind[p]&&kind[p].indexOf('trap')===0?TRAPS[+kind[p].slice(4)]:null;
+   if(tr&&tr.back){sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));const to=Math.max(1,p-tr.back),pts=[];for(let i=p-1;i>=to;i--)pts.push(i===to?restPt(who,i):P(i));
+    pos[who]=to;later(()=>{tk.glide(who,pts,700,'wiggle');later(()=>{roster2();place();next()},850)},500);return}
+   if(tr){stuck[who]=tr;tk.cls(who,'stuck',true);sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));later(()=>{place();next()},900);return}
    place();next()}
   function next(){cur=(cur+1)%n;turn()}
-  return {render(r){r.append(F.root);place();cardFace(null);turn()},onBack:confirmQuit,_debug:()=>({pos,stuck,L,kind,col,slides,land,cur,busy,over})}}};
+  return {render(r){r.append(F.root);place();cardFace(null);turn();fit()},onBack:confirmQuit,
+   onKey(k){if(k==='left'||k==='right'){turnBoard(k==='left'?-1:1);return true}return false},
+   _debug:()=>({pos,stuck,L,kind,col,slides,land,cur,busy,over,rot})}}};
 
 /* ---- Snakes & Ladders ---- */
 const ART_SNAKES='<svg viewBox="0 0 120 84"><g stroke="#17142e" stroke-width="1"><rect x="20" y="6" width="72" height="72" rx="6" fill="#fff3d6"/><path d="M20 30H92M20 54H92M44 6V78M68 6V78" stroke="#e8d3a6"/></g><g stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"><path d="M34 70 70 20M44 74 80 24"/><path d="M38 64l10 4M45 54l10 4M52 44l10 4M59 34l10 4" stroke-width="2.6"/></g><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#17142e" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#5fdc8b" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#2f9d5c" stroke-width="6.5" fill="none" stroke-dasharray="3 6"/><circle cx="88" cy="15" r="6" fill="#5fdc8b" stroke="#17142e" stroke-width="1.5"/><circle cx="86" cy="13" r="1.6" fill="#fff"/><circle cx="91" cy="13" r="1.6" fill="#fff"/><circle cx="86.4" cy="13.3" r=".8" fill="#17142e"/><circle cx="91.4" cy="13.3" r=".8" fill="#17142e"/></svg>';

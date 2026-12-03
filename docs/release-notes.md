@@ -1,4 +1,11 @@
-**What's new in 1.7**: a richer look for the board games
+**What's new in 1.8**: Sprinkle Dash, turnable board
+- **Turn the board**: press ◀ or ▶ (or the "Turn the board" button) to spin the bird's-eye board 90° at a time, so you can see past anything in the way. Names, pictures and pieces stay upright.
+- Pieces are now drawn above all the scenery, and the player whose turn it is gets a glowing ring.
+- **New traps**: Sticky Caramel appears only once. A Licorice Tangle also costs a turn, and a Sour Splash slides you back 3 spaces.
+- Special spaces now look like what they're named after: a wrapped toffee, a jellybean, a marshmallow, a sherbet scoop, a caramel chew, a licorice twist, a sour puddle and rainbow tiles.
+- The two rainbow slides have names: the Rainbow Ribbon and the Glimmer Glide.
+
+**1.7**: a richer look for the board games
 - **Sprinkle Dash**: a candy sky with frosted hills, a wafer trail, glossy shaded spaces with sprinkles, decorated landmarks, bubbling caramel, rainbow slides with sparkles flowing along them, drifting clouds and a waving-flag Cupcake Summit.
 - **Snakes & Ladders**: a framed jungle board with rainbow-shaded squares, wooden ladders, detailed snakes that blink, sway and flick their tongues, butterflies, and a golden trophy on 100.
 - **Ludo**: a glowing frame shows whose turn it is, a marker shows where the chosen piece will land, captures and pieces reaching home burst with sparks, and the die takes the team's color.
