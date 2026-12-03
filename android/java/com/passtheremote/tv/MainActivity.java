@@ -23,6 +23,7 @@ public class MainActivity extends Activity implements ValueCallback<String> {
     s.setJavaScriptEnabled(true);
     s.setDomStorageEnabled(true);
     s.setMediaPlaybackRequiresUserGesture(false);
+    s.setTextZoom(100); // the page sizes its own text to the screen; a large system font would push it off-screen
     bridge = new Bridge(this);
     web.addJavascriptInterface(bridge, "PTRNative");
     setContentView(web);

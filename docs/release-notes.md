@@ -1,4 +1,9 @@
-**What's new in 1.4**
+**What's new in 1.5** (debug pass)
+- Fixed: if you left a game in the second before it ended, its final scores could pop up on the home screen.
+- Fixed: on TVs with a large system font size, text could run off the screen in the Android app.
+- Quiz Clash now has 147 questions and Word Rescue 80 puzzles. Questions, puzzles and Word Sprint words no longer repeat until you've played through them all.
+
+**1.4**
 - New game, **Tide Traders** (2 to 10 players): roll for Timber, Stone, Fish, Mango and Pearls, trade with each other or the bank, and build trails, camps, lodges and totems across a hex island. A 7 moves the storm. First to the target score wins. 2 to 4 players get a 19-tile island, 5 or more get a 37-tile one.
 
 **1.3** (full play-test of every game)
