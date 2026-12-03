@@ -1,4 +1,9 @@
-**What's new in 1.6**: three new board games, made for kids
+**What's new in 1.7**: a richer look for the board games
+- **Sprinkle Dash**: a candy sky with frosted hills, a wafer trail, glossy shaded spaces with sprinkles, decorated landmarks, bubbling caramel, rainbow slides with sparkles flowing along them, drifting clouds and a waving-flag Cupcake Summit.
+- **Snakes & Ladders**: a framed jungle board with rainbow-shaded squares, wooden ladders, detailed snakes that blink, sway and flick their tongues, butterflies, and a golden trophy on 100.
+- **Ludo**: a glowing frame shows whose turn it is, a marker shows where the chosen piece will land, captures and pieces reaching home burst with sparks, and the die takes the team's color.
+
+**1.6**: three new board games, made for kids
 - **Sprinkle Dash**: draw color cards and hop along a candy trail to Cupcake Summit. Cards flip over, pieces bounce from space to space, rainbow slides whizz you ahead and sticky caramel holds you for a turn. No reading needed.
 - **Snakes & Ladders**: a tumbling die, pieces that climb ladders and wiggle down snakes, and confetti for the winner.
 - **Ludo**: the classic race home for 2 to 4 colors. With 5 or more players you play in color teams.

@@ -363,6 +363,36 @@ a.btn{text-decoration:none}
 .confetti i{position:absolute;top:-4vh;width:1vw;height:1.8vh;border-radius:2px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards}
 @keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
 @media (prefers-reduced-motion:reduce){.tok-in{animation:none!important}.confetti{display:none}}
+/* illustrated boards: the moving scenery sits in its own overlay layer so the board itself is drawn once */
+.isle-map{position:relative}
+.isle-map svg.amb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+.amb-cloud{animation:cloudDrift var(--d,30s) ease-in-out infinite alternate}
+@keyframes cloudDrift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.5)}50%{opacity:1;transform:scale(1.15)}}
+.flow{animation:flow 1.3s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-7.2}}
+.bubble{transform-box:fill-box;transform-origin:center;animation:bubble 2.2s ease-in-out infinite}
+@keyframes bubble{0%{transform:scale(.3);opacity:0}40%{opacity:.95}100%{transform:scale(1.2) translateY(-1px);opacity:0}}
+.flag{transform-box:fill-box;transform-origin:left center;animation:flagWave 1.1s ease-in-out infinite alternate}
+@keyframes flagWave{from{transform:skewY(-8deg) scaleX(.88)}to{transform:skewY(8deg) scaleX(1)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleX(1)}95%{transform:scaleX(.12)}}
+.tongue{transform-box:fill-box;transform-origin:left center;animation:tongue 3.2s ease-in-out infinite}
+@keyframes tongue{0%,68%,100%{transform:scaleX(0)}76%,88%{transform:scaleX(1)}}
+.sway{animation:sway 2.8s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.wing{transform-box:fill-box;transform-origin:right center;animation:flap .22s ease-in-out infinite alternate}.wing.r{transform-origin:left center}
+@keyframes flap{to{transform:scaleX(.25)}}
+.bfly.b1{animation:fly1 34s linear infinite}.bfly.b2{animation:fly2 41s linear infinite;animation-delay:-14s}
+@keyframes fly1{0%{transform:translate(-12px,70px)}20%{transform:translate(24px,52px)}40%{transform:translate(55px,64px)}60%{transform:translate(82px,30px)}80%{transform:translate(40px,12px)}100%{transform:translate(-12px,70px)}}
+@keyframes fly2{0%{transform:translate(98px,90px)}25%{transform:translate(64px,74px)}50%{transform:translate(30px,40px)}75%{transform:translate(70px,18px)}100%{transform:translate(98px,90px)}}
+@media (prefers-reduced-motion:reduce){.amb *{animation:none!important}}
+.yardhi{animation:yardPulse 1.1s ease-in-out infinite alternate}
+@keyframes yardPulse{from{opacity:.35}to{opacity:1}}
+.ludo-tgt circle{transform-box:fill-box;transform-origin:center;animation:tgtPulse .8s ease-in-out infinite alternate}
+@keyframes tgtPulse{from{transform:scale(.8)}to{transform:scale(1.1)}}
+.die.tinted{border:.22rem solid var(--pc,#fffaf0)}
 </style>
 
 <div id="app"></div>
@@ -933,6 +963,7 @@ const isle={id:'isle',name:'Tide Traders',meta:'2–10 players',art:ART_ISLE,
 
 /* ================= BOARD GAME HELPERS (shared by Sprinkle Dash, Snakes & Ladders, Ludo) ================= */
 const SVGNS='http://www.w3.org/2000/svg';
+function mixHex(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 /* the players' pieces: little round "buddies" with faces, drawn at 0,0 with radius r */
 function buddy(c,r){const f=n=>(n*r).toFixed(2);return '<circle class="ring" r="'+f(1.45)+'" fill="none" stroke="#ffc24b" stroke-width="'+f(.28)+'"/><ellipse cy="'+f(.95)+'" rx="'+f(.85)+'" ry="'+f(.25)+'" fill="rgba(0,0,0,.28)"/><circle r="'+r+'" fill="'+c+'" stroke="#17142e" stroke-width="'+f(.16)+'"/><ellipse cx="'+f(-.36)+'" cy="'+f(-.5)+'" rx="'+f(.26)+'" ry="'+f(.16)+'" fill="#fff" opacity=".6"/>'
  +'<circle cx="'+f(-.32)+'" cy="'+f(-.06)+'" r="'+f(.22)+'" fill="#fff"/><circle cx="'+f(.32)+'" cy="'+f(-.06)+'" r="'+f(.22)+'" fill="#fff"/><circle cx="'+f(-.27)+'" cy="'+f(-.02)+'" r="'+f(.11)+'" fill="#17142e"/><circle cx="'+f(.37)+'" cy="'+f(-.02)+'" r="'+f(.11)+'" fill="#17142e"/>'
@@ -999,23 +1030,63 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   const F=frame('Sprinkle Dash',[['OK','Draw a card'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
   F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
-  /* ---- board picture ---- */
-  const W=9*2+GX*(per-1),H=TOP+(rows-1)*GY+12;let s='<svg viewBox="-2 -4 '+(W+4)+' '+(H+6)+'" preserveAspectRatio="xMidYMid meet"><defs><pattern id="sprk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffe7f1"/><rect x="1" y="1" width="2" height=".7" rx=".35" fill="#ff7ac6" transform="rotate(30 2 1.3)"/><rect x="3.6" y="3.8" width="2" height=".7" rx=".35" fill="#4fb3ff" transform="rotate(-40 4.6 4.1)"/><rect x=".6" y="4" width="1.6" height=".7" rx=".35" fill="#ffd84d"/></pattern></defs>';
-  s+='<rect x="-2" y="-4" width="'+(W+4)+'" height="'+(H+6)+'" rx="5" fill="url(#sprk)" opacity=".16"/>';
+  /* ---- board picture: a static illustrated layer, plus a light overlay that holds the only moving scenery (cheap to repaint on TV hardware) ---- */
+  const W=9*2+GX*(per-1),H=TOP+(rows-1)*GY+12,VB='-3 -5 '+(W+6)+' '+(H+8);
+  let rs=7;const rnd=()=>{rs=(rs*16807)%2147483647;return (rs-1)/2147483646};
+  let s='<svg viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet"><defs>'
+   +'<linearGradient id="cdSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9e4"/><stop offset=".55" stop-color="#d9c7ff"/><stop offset="1" stop-color="#b5e3ff"/></linearGradient>'
+   +'<radialGradient id="cdSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c9"/><stop offset=".6" stop-color="#fff0b0" stop-opacity=".55"/><stop offset="1" stop-color="#fff0b0" stop-opacity="0"/></radialGradient>'
+   +'<linearGradient id="cdCaramel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0953f"/><stop offset="1" stop-color="#8f4f12"/></linearGradient>'
+   +'<clipPath id="cdClip"><rect x="-3" y="-5" width="'+(W+6)+'" height="'+(H+8)+'" rx="5"/></clipPath>'+CANDY.map((c,k)=>'<linearGradient id="cg'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+mixHex(c.c,'#ffffff',.38)+'"/><stop offset=".55" stop-color="'+c.c+'"/><stop offset="1" stop-color="'+mixHex(c.c,'#000000',.2)+'"/></linearGradient>').join('')+'</defs><g clip-path="url(#cdClip)">';
+  s+='<rect x="-3" y="-5" width="'+(W+6)+'" height="'+(H+8)+'" rx="5" fill="url(#cdSky)"/><circle cx="14" cy="4" r="16" fill="url(#cdSun)"/>';
+  /* layered frosted hills, each with a drippy icing edge */
+  [[.42,'#f7b3d6','#ffe3f1'],[.62,'#b9e8c8','#e6fff0'],[.82,'#c6b3f2','#efe6ff']].forEach(([f,c,ic],k)=>{const y0=-5+(H+8)*f;let d='M-3 '+y0.toFixed(1),drip='M-3 '+(y0+1).toFixed(1);
+   for(let x=-3;x<=W+3;x+=6){const yy=y0+Math.sin(x/9+k*2)*3;d+='Q'+(x+3).toFixed(1)+' '+(yy-3).toFixed(1)+' '+(x+6).toFixed(1)+' '+yy.toFixed(1);drip+='L'+(x+1.5).toFixed(1)+' '+(yy+.6).toFixed(1)+'Q'+(x+2.2).toFixed(1)+' '+(yy+2.6+rnd()*1.8).toFixed(1)+' '+(x+3).toFixed(1)+' '+(yy+.6).toFixed(1)+'L'+(x+6).toFixed(1)+' '+yy.toFixed(1)}
+   s+='<path d="'+d+'V'+(H+3)+'H-3Z" fill="'+c+'"/><path d="'+drip+'" stroke="'+ic+'" stroke-width="1.1" fill="none" stroke-linejoin="round" opacity=".85"/>'});
+  /* little sweets scattered in the gaps between rows (soft colors so the trail stays the star) */
+  for(let r=0;r<rows-1;r++){const yA=TOP+(rows-1-r)*GY,ym=yA-GY/2;for(let k=0;k<4;k++){const x=14+rnd()*(W-28),kind2=Math.floor(rnd()*3),c=CANDY[Math.floor(rnd()*6)].c;
+   if(kind2===0)s+='<g transform="translate('+x.toFixed(1)+' '+(ym+1.2).toFixed(1)+')" opacity=".8"><rect x="-.25" y="-.4" width=".5" height="2.4" fill="#f6f1e7"/><circle cy="-1.2" r="1.3" fill="'+c+'"/><path d="M-.8-1.2A.8.8 0 0 1 .8-1.2" stroke="#fff" stroke-width=".35" fill="none"/></g>';
+   else if(kind2===1)s+='<g transform="translate('+x.toFixed(1)+' '+(ym+.6).toFixed(1)+')" opacity=".75"><path d="M-1.1.4H1.1L.8 1.8H-.8Z" fill="#f2c98a"/><circle cy="-.1" r="1" fill="'+mixHex(c,'#ffffff',.35)+'"/><circle cy="-1.1" r=".3" fill="#ff3b4f"/></g>';
+   else s+='<g transform="translate('+x.toFixed(1)+' '+ym.toFixed(1)+') rotate('+Math.round(rnd()*360)+')" opacity=".7"><rect x="-.9" y="-.25" width="1.8" height=".5" rx=".25" fill="'+c+'"/></g>'}}
+  /* the wafer trail */
   let road='M'+P(0).join(' ');for(let i=1;i<=L;i++)road+='L'+P(i).join(' ');
-  s+='<path d="'+road+'" stroke="#f6f1e7" stroke-width="8.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="'+road+'" stroke="#ffd1e6" stroke-width="1" stroke-dasharray="1.2 3" fill="none"/>';
+  s+='<path d="'+road+'" stroke="rgba(90,50,20,.35)" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 1)"/><path d="'+road+'" stroke="#a8692c" stroke-width="10.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#f2c98a" stroke-width="9.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#d9a35e" stroke-width="9.4" fill="none" stroke-dasharray=".5 1.6"/>';
   const slideCurve=sl=>{const a=P(sl.a),b=P(sl.b),mx=(a[0]+b[0])/2,dx=mx<W/2?-1:1;return [a,[a[0]+dx*16,a[1]-4],[b[0]+dx*16,b[1]+4],b]};
+  const banner=(x,y,t,bg)=>{const w=t.length*1.45+3;return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><rect x="'+(-w/2).toFixed(2)+'" y="-1.9" width="'+w.toFixed(2)+'" height="3.6" rx="1.8" fill="'+(bg||'#17142e')+'" opacity=".88"/><text y=".95" font-size="2.5" font-weight="800" text-anchor="middle" fill="#fff">'+t+'</text></g>'};
+  const labels=[];
   for(let i=0;i<L;i++){const [x,y]=P(i);
-   if(i===0){s+='<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" rx="2.4" fill="#f6f1e7" stroke="#17142e" stroke-width=".5"/><text x="'+x+'" y="'+(y+1.1)+'" font-size="2.9" font-weight="800" text-anchor="middle" fill="#17142e">START</text>';continue}
+   if(i===0){s+='<g transform="translate('+x+' '+y+')"><rect x="-5.2" y="-4.2" width="10.4" height="9.4" rx="2.4" fill="rgba(0,0,0,.25)" transform="translate(0 .9)"/><rect x="-5.2" y="-4.6" width="10.4" height="9.4" rx="2.4" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/>';
+    for(let a2=0;a2<4;a2++)for(let b2=0;b2<2;b2++)s+='<rect x="'+(-4.4+a2*2.2)+'" y="'+(-3.8+b2*1.5)+'" width="1.1" height=".75" fill="#17142e" transform="translate('+((b2%2)*1.1)+' 0)"/>';
+    s+='<text y="3.3" font-size="2.7" font-weight="800" text-anchor="middle" fill="#17142e">START</text></g>';continue}
    const k=kind[i];
-   if(k&&k.indexOf('land')===0){const m=land[+k.slice(4)];s+='<circle cx="'+x+'" cy="'+y+'" r="5.4" fill="'+m.c+'" stroke="#17142e" stroke-width=".55"/><g transform="translate('+x+' '+y+')">'+m.g+'</g><text x="'+x+'" y="'+(y-6.6)+'" font-size="2.6" font-weight="800" text-anchor="middle" fill="#f6f1e7" stroke="#17142e" stroke-width=".5" paint-order="stroke">'+m.n+'</text>';continue}
-   const c=CANDY[col[i]].c;s+='<rect x="'+(x-4.3)+'" y="'+(y-4.3)+'" width="8.6" height="8.6" rx="2.2" fill="'+c+'" stroke="#17142e" stroke-width=".5"/><rect x="'+(x-3.3)+'" y="'+(y-3.5)+'" width="3.2" height="1.1" rx=".55" fill="#fff" opacity=".45"/>';
-   if(k==='sticky')s+='<path d="M'+(x-4.3)+' '+(y-1.4)+'Q'+(x-2.6)+' '+(y+3.6)+' '+(x-1.4)+' '+(y-.6)+'Q'+(x)+' '+(y+4.6)+' '+(x+1.4)+' '+(y-.8)+'Q'+(x+2.8)+' '+(y+3.4)+' '+(x+4.3)+' '+(y-1.4)+'V'+(y-4.3)+'H'+(x-4.3)+'Z" fill="#a8641f" stroke="#17142e" stroke-width=".4"/><text x="'+x+'" y="'+(y-5.4)+'" font-size="2.2" font-weight="800" text-anchor="middle" fill="#ffd59a" stroke="#17142e" stroke-width=".45" paint-order="stroke">caramel</text>';
-   if(slides.some(sl=>sl.a===i))s+='<text x="'+x+'" y="'+(y-5.4)+'" font-size="2.2" font-weight="800" text-anchor="middle" fill="#fff" stroke="#17142e" stroke-width=".45" paint-order="stroke">slide!</text>'}
-  slides.forEach(sl=>{const [a,c1,c2,b]=slideCurve(sl),d='M'+a.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+b.join(' ');s+='<path d="'+d+'" stroke="#17142e" stroke-width="6.2" fill="none" stroke-linecap="round" opacity=".55"/>';
-   ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.1" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
-  {const [x,y]=P(L);s+='<g transform="translate('+x+' '+(y+1)+')"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".5"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".45"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".45"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".45"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".4"/></g><text x="'+x+'" y="'+(y-8.2)+'" font-size="2.8" font-weight="800" text-anchor="middle" fill="#ffc24b" stroke="#17142e" stroke-width=".5" paint-order="stroke">Cupcake Summit</text>'}
-  map.innerHTML=s+'</svg>';const svg=map.firstChild;const tk=pieceLayer(svg,ps.map(p=>p.color),2.2);
+   if(k&&k.indexOf('land')===0){const m=land[+k.slice(4)];
+    s+='<g transform="translate('+x+' '+y+')"><circle r="6.6" fill="rgba(0,0,0,.25)" transform="translate(0 1)"/><circle r="6.6" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/><circle r="5.5" fill="'+m.c+'"/><circle r="5.5" fill="none" stroke="#fff" stroke-width=".5" stroke-dasharray="1 1.1" opacity=".8"/><path d="M-4.2-2.6A5 5 0 0 1 2.4-4.6" stroke="#fff" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/><g transform="scale(1.3)">'+m.g+'</g></g>';
+    labels.push(banner(x,y-8.4,m.n));continue}
+   const ci=col[i],c=CANDY[ci].c;
+   s+='<g transform="translate('+x+' '+y+')"><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="'+mixHex(c,'#000000',.45)+'" transform="translate(0 .9)"/><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="url(#cg'+ci+')" stroke="'+mixHex(c,'#000000',.5)+'" stroke-width=".45"/><rect x="-3.3" y="-3.6" width="4.4" height="1.4" rx=".7" fill="#fff" opacity=".55"/><circle cx="2.4" cy="-2.7" r=".45" fill="#fff" opacity=".6"/>';
+   for(let q=0;q<2;q++)s+='<rect x="'+(-2.6+rnd()*4.4).toFixed(2)+'" y="'+(-.6+rnd()*3).toFixed(2)+'" width="1.1" height=".38" rx=".19" fill="#fff" opacity=".55" transform="rotate('+Math.round(rnd()*180)+' '+x*0+' 0)"/>';
+   s+='</g>';
+   if(k==='sticky'){s+='<g transform="translate('+x+' '+y+')"><path d="M-5.4-.6C-5.6-3.6-3.4-5.2 0-5S5.8-3 5.4-.2 4.4 4.6 2 4.4C1 5.6-1.6 5.8-2.6 4.6-4.8 4.8-5.2 2-5.4-.6Z" fill="url(#cdCaramel)" stroke="#5c300a" stroke-width=".45"/><path d="M-3.4-3.2C-2-4.2.6-4.2 2-3.6" stroke="#ffd9a0" stroke-width=".7" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="2.6" cy="-1.6" r=".7" fill="#ffd9a0" opacity=".6"/></g>';labels.push(banner(x,y-6.8,'sticky caramel','#7a3f0c'))}
+   if(slides.some(sl=>sl.a===i))labels.push(banner(x,y-6.8,'slide!','#d6337a'))}
+  slides.forEach(sl=>{const [a,c1,c2,b]=slideCurve(sl),d='M'+a.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+b.join(' ');
+   s+='<path d="'+d+'" stroke="rgba(0,0,0,.25)" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(0 1)"/><path d="'+d+'" stroke="#fff" stroke-width="6.8" fill="none" stroke-linecap="round"/>';
+   ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.15" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
+  const [fx,fy]=P(L);
+  s+='<path d="M'+(fx-11)+' '+(fy+6)+'Q'+fx+' '+(fy-4)+' '+(fx+11)+' '+(fy+6)+'Z" fill="#fff3fa" stroke="#f3a6cf" stroke-width=".5"/>';
+  let s2='';
+  s2+='<g transform="translate('+fx+' '+(fy-1.4)+') scale(1.2)"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".45"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".4"/><path d="M-1.6-3.6Q0-4.6 1.4-3.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".7"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".35"/><circle cx="-.4" cy="-6.4" r=".35" fill="#fff" opacity=".8"/><path d="M0-7.2Q.6-8.6 1.6-8.8" stroke="#3c8a3c" stroke-width=".35" fill="none"/></g>';
+  s+=s2+labels.join('')+banner(fx,fy-11.5,'Cupcake Summit','#c2185b')+'</g></svg>';
+  /* ambient overlay: drifting clouds, twinkling sparkles, flowing slides, bubbling caramel, the glowing cupcake */
+  let a='<svg class="amb" viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="cdClip2"><rect x="-3" y="-5" width="'+(W+6)+'" height="'+(H+8)+'" rx="5"/></clipPath></defs><g clip-path="url(#cdClip2)">';
+  [[W*.3,1,1,38],[W*.72,-1.5,.8,46],[W*.52,8,.6,31]].forEach(([x,y,sc,d],k)=>{a+='<g class="amb-cloud" style="--d:'+d+'s;animation-delay:-'+(k*9)+'s"><g transform="translate('+x.toFixed(1)+' '+y+') scale('+sc+')" opacity=".9"><ellipse cx="0" cy="0" rx="6" ry="2.6" fill="#fff"/><circle cx="-2.4" cy="-1.4" r="2.4" fill="#fff"/><circle cx="1.4" cy="-2" r="3" fill="#fff"/><ellipse cx="0" cy="1" rx="5.6" ry="1" fill="#e9e0ff"/></g></g>'});
+  for(let k=0;k<12;k++){const x=rnd()*W,y=rnd()<.5?-3.5+rnd()*5:TOP-GY*.5+Math.floor(rnd()*(rows-1))*GY+rnd()*2;a+='<path class="twinkle" style="animation-delay:-'+(rnd()*2.6).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+(x+1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.3).toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+(x-1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Z" fill="#fff"/>'}
+  slides.forEach(sl=>{const [p0,c1,c2,p1]=slideCurve(sl);a+='<path class="flow" d="M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ')+'" stroke="#fff" stroke-width=".9" stroke-dasharray=".1 3.5" stroke-linecap="round" fill="none"/>'});
+  sticky.forEach(i=>{const [x,y]=P(i);[[-2,1,0],[1.4,2.2,.8],[3,-.4,1.5]].forEach(([dx,dy,dl])=>{a+='<circle class="bubble" style="animation-delay:-'+dl+'s" cx="'+(x+dx)+'" cy="'+(y+dy)+'" r=".6" fill="#ffd9a0" stroke="#8f4f12" stroke-width=".2"/>'})});
+  for(let k=0;k<6;k++){const an=k/6*Math.PI*2,x=fx+Math.cos(an)*8.5,y=fy-1+Math.sin(an)*6.5;a+='<path class="twinkle" style="animation-delay:-'+(k*.43).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.1).toFixed(1)+'L'+(x+.3).toFixed(1)+' '+(y-.3).toFixed(1)+' '+(x+1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x+.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.1).toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+(x-1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y-.3).toFixed(1)+'Z" fill="#ffd84d"/>'}
+  [-1,1].forEach(sd=>{a+='<g transform="translate('+(fx+sd*7.2)+' '+(fy+2)+')"><path d="M0 0V-7" stroke="#7a4a1e" stroke-width=".45"/><path class="flag" d="M0-7L'+(sd*3.6)+' -6 0-5Z" fill="'+(sd<0?'#4fb3ff':'#ffd84d')+'" stroke="#17142e" stroke-width=".25"/></g>'});
+  a+='</g></svg>';
+  map.innerHTML=s+a;
+const svg=map.firstChild;const tk=pieceLayer(svg,ps.map(p=>p.color),2.2);
   function place(){const groups={};pos.forEach((p,k)=>{(groups[p]=groups[p]||[]).push(k)});for(const p in groups)groups[p].forEach((k,j)=>{const b=P(+p),o=spread(j,groups[p].length,2.6);tk.set(k,b[0]+o[0],b[1]+o[1])})}
   const restPt=(k,i)=>{const others=pos.filter((p,j)=>j!==k&&p===i).length,o=spread(others,others+1,2.6),b=P(i);return [b[0]+o[0],b[1]+o[1]]};
   function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]>=L?'🧁 Summit':stuck[k]?'Stuck!':pos[k]===0?'Start':(L-pos[k])+' to go'})))}
@@ -1066,24 +1137,64 @@ const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
   F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
   const C=sq=>{if(sq<=0)return [-7,95];const r=Math.floor((sq-1)/10),c=(sq-1)%10,x=(r%2?9-c:c)*10+5;return [x,95-r*10]};
-  const PAST=['#ffe0e6','#fff1c7','#d9f7e3','#dcecff','#efe2ff'];
-  let s='<svg viewBox="-14 -1 115 102" preserveAspectRatio="xMidYMid meet"><rect x="-.6" y="-.6" width="101.2" height="101.2" rx="2" fill="#17142e"/>';
-  for(let sq=1;sq<=100;sq++){const [x,y]=C(sq),r=Math.floor((sq-1)/10);s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="'+PAST[(sq+r)%5]+'" stroke="#c9bfe0" stroke-width=".2"/><text x="'+(x-4.2)+'" y="'+(y-2.3)+'" font-size="2.5" font-weight="700" fill="#6b5f99">'+sq+'</text>'}
-  {const [x,y]=C(100);s+='<path d="M'+(x-2.6)+' '+(y+3)+'V'+(y-2.6)+'L'+(x+3)+' '+(y-1.4)+' '+(x-2.6)+' '+(y-.2)+'" fill="#ff5d73" stroke="#17142e" stroke-width=".4"/>'}
-  s+='<text x="-7" y="86" font-size="2.6" font-weight="800" text-anchor="middle" fill="#f6f1e7">START</text>';
-  const ladderPts={},snakePts={};
-  for(const a in SL_LADDERS){const p0=C(+a),p1=C(SL_LADDERS[a]),dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy),nx=-dy/len*1.9,ny=dx/len*1.9;
-   s+='<g stroke-linecap="round"><path d="M'+(p0[0]+nx)+' '+(p0[1]+ny)+'L'+(p1[0]+nx)+' '+(p1[1]+ny)+'M'+(p0[0]-nx)+' '+(p0[1]-ny)+'L'+(p1[0]-nx)+' '+(p1[1]-ny)+'" stroke="#17142e" stroke-width="1.6"/>';
-   for(let t=.08;t<.95;t+=3.2/len)s+='<path d="M'+(p0[0]+dx*t+nx)+' '+(p0[1]+dy*t+ny)+'L'+(p0[0]+dx*t-nx)+' '+(p0[1]+dy*t-ny)+'" stroke="#17142e" stroke-width="1.3"/><path d="M'+(p0[0]+dx*t+nx)+' '+(p0[1]+dy*t+ny)+'L'+(p0[0]+dx*t-nx)+' '+(p0[1]+dy*t-ny)+'" stroke="#e6b06a" stroke-width=".7"/>';
-   s+='<path d="M'+(p0[0]+nx)+' '+(p0[1]+ny)+'L'+(p1[0]+nx)+' '+(p1[1]+ny)+'M'+(p0[0]-nx)+' '+(p0[1]-ny)+'L'+(p1[0]-nx)+' '+(p1[1]-ny)+'" stroke="#c98a4b" stroke-width=".9"/></g>';
+  /* ---- board picture: static illustrated board + a light overlay for the moving bits (snake faces, butterflies, clouds, sparkles) ---- */
+  const VB='-17 -3 121 106';let rs=11;const rnd=()=>{rs=(rs*16807)%2147483647;return (rs-1)/2147483646};
+  const ROWC=['#ffb3c1','#ffd0a1','#ffe89a','#c9f0a6','#a8ecd5','#a9dcff','#c3c5ff','#e0bdfb','#ffc1e6','#ffcfb0'];
+  let s='<svg viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="slSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd8ff"/><stop offset=".6" stop-color="#c9f0ff"/><stop offset="1" stop-color="#d8f7c9"/></linearGradient>'
+   +'<linearGradient id="slWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset=".5" stop-color="#a9692f"/><stop offset="1" stop-color="#7d4a1e"/></linearGradient>'
+   +'<radialGradient id="slGold" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#ffc93c"/><stop offset="1" stop-color="#c98a0c"/></radialGradient>'
+   +'<clipPath id="slClip"><rect x="-17" y="-3" width="121" height="106" rx="4"/></clipPath>'+ROWC.map((c,k)=>'<linearGradient id="slr'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+mixHex(c,'#ffffff',.35)+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient><linearGradient id="sld'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="'+mixHex(c,'#000000',.1)+'"/></linearGradient>').join('')+'</defs><g clip-path="url(#slClip)">';
+  /* jungle backdrop: sky, rolling hills, big leaves peeking in at the edges */
+  s+='<rect x="-17" y="-3" width="121" height="106" rx="4" fill="url(#slSky)"/><path d="M-17 70Q-8 58 0 66T20 64V103H-17Z" fill="#8fd18a"/><path d="M-17 84Q-6 74 4 82V103H-17Z" fill="#6cbf6a"/>';
+  const leaf=(x,y,r,sc,c)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+sc+')"><path d="M0 0C3-4 9-5 14-3 9 0 4 2 0 0Z" fill="'+c+'" stroke="#2c6b34" stroke-width=".35"/><path d="M.6 0Q6-2.4 13-3" stroke="#2c6b34" stroke-width=".3" fill="none"/></g>';
+  s+=leaf(-17,8,20,1.1,'#5fbf6a')+leaf(-17,14,-10,.9,'#4aa85a')+leaf(104,96,200,1.1,'#5fbf6a')+leaf(104,90,170,.9,'#4aa85a');
+  /* wooden frame */
+  s+='<rect x="-3.2" y="-2.2" width="106.4" height="106.4" rx="3.4" fill="rgba(0,0,0,.28)" transform="translate(.8 1)"/><rect x="-3.2" y="-2.6" width="106.4" height="106" rx="3.4" fill="url(#slWood)" stroke="#5a3210" stroke-width=".5"/>';
+  for(let k=0;k<9;k++)s+='<path d="M'+(-2.4+k*12.6)+' -1.6q3 .8 6 0" stroke="#e0a66a" stroke-width=".3" fill="none" opacity=".6"/>';
+  s+='<rect x="-.7" y="-.7" width="101.4" height="101.4" rx="1.2" fill="#5a3210"/>';
+  /* squares: a rainbow band per row, checkered, with a soft bevel */
+  for(let sq=1;sq<=100;sq++){const [x,y]=C(sq),r=Math.floor((sq-1)/10),lt=(sq+r)%2===0;
+   s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="url(#'+(lt?'slr':'sld')+r+')"/><path d="M'+(x-4.8)+' '+(y+4.8)+'V'+(y-4.8)+'H'+(x+4.8)+'" stroke="#fff" stroke-width=".35" fill="none" opacity=".55"/><path d="M'+(x+4.8)+' '+(y-4.8)+'V'+(y+4.8)+'H'+(x-4.8)+'" stroke="#000" stroke-width=".3" fill="none" opacity=".12"/>';
+   s+='<text x="'+(x-4.1)+'" y="'+(y-1.9)+'" font-size="2.6" font-weight="800" fill="#4b3f7a" stroke="#fff" stroke-width=".55" paint-order="stroke">'+sq+'</text>'}
+  /* ladder feet glow green, snake heads tint red, so kids can spot them */
+  for(const a in SL_LADDERS){const [x,y]=C(+a);s+='<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" rx="1.4" fill="none" stroke="#2fbf5c" stroke-width=".6" stroke-dasharray="1.2 .8"/>'}
+  for(const a in SL_SNAKES){const [x,y]=C(+a);s+='<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" rx="1.4" fill="#ff5d73" opacity=".18"/>'}
+  /* start: a grassy mat with a signpost */
+  s+='<g transform="translate(-9 93)"><ellipse cx="0" cy="4.6" rx="7.4" ry="2.4" fill="#4aa85a"/><path d="M-6 4.4l.6-1.8.6 1.8M-3 4.8l.5-1.6.5 1.6M3 4.8l.5-1.6.5 1.6M5.4 4.2l.5-1.5.5 1.5" stroke="#2c6b34" stroke-width=".35" fill="none"/><path d="M0 4V-6" stroke="#7d4a1e" stroke-width=".8"/><path d="M-6.4-11.2H5.4L7.4-9 5.4-6.8H-6.4Z" fill="#c98a4b" stroke="#5a3210" stroke-width=".4"/><text x="-.4" y="-8" font-size="2.8" font-weight="800" text-anchor="middle" fill="#fffaf0">START</text></g>';
+  /* square 100: a golden trophy */
+  {const [x,y]=C(100);s+='<g transform="translate('+(x+.6)+' '+(y+.8)+')"><path d="M-2.6-3H2.6V-1A2.6 2.6 0 0 1-2.6-1Z" fill="url(#slGold)" stroke="#7a5200" stroke-width=".3"/><path d="M-2.6-2.4H-3.8A1.2 1.2 0 0 0-2.4 0M2.6-2.4H3.8A1.2 1.2 0 0 1 2.4 0" stroke="#c98a0c" stroke-width=".45" fill="none"/><rect x="-.5" y="1.2" width="1" height="1.4" fill="#c98a0c"/><rect x="-1.8" y="2.5" width="3.6" height="1" rx=".3" fill="#7d4a1e"/><path d="M0-2.4l.35.7.8.1-.6.5.15.8-.7-.4-.7.4.15-.8-.6-.5.8-.1Z" fill="#fff6c9"/></g>'}
+  const ladderPts={},snakePts={},heads=[];
+  /* wooden ladders with a shadow, two-tone rails and nailed rungs */
+  for(const a in SL_LADDERS){const p0=C(+a),p1=C(SL_LADDERS[a]),dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy),nx=-dy/len*2,ny=dx/len*2;
+   const rails='M'+(p0[0]+nx)+' '+(p0[1]+ny)+'L'+(p1[0]+nx)+' '+(p1[1]+ny)+'M'+(p0[0]-nx)+' '+(p0[1]-ny)+'L'+(p1[0]-nx)+' '+(p1[1]-ny);let rungs='';
+   for(let t=.07;t<.96;t+=3/len)rungs+='M'+(p0[0]+dx*t+nx)+' '+(p0[1]+dy*t+ny)+'L'+(p0[0]+dx*t-nx)+' '+(p0[1]+dy*t-ny);
+   s+='<g stroke-linecap="round" fill="none"><g transform="translate(.9 1.1)" opacity=".28"><path d="'+rails+rungs+'" stroke="#000" stroke-width="1.6"/></g><path d="'+rungs+'" stroke="#4a2a0c" stroke-width="1.25"/><path d="'+rungs+'" stroke="#d99a55" stroke-width=".7"/><path d="'+rails+'" stroke="#4a2a0c" stroke-width="1.7"/><path d="'+rails+'" stroke="#b87635" stroke-width="1.05"/><path d="'+rails+'" stroke="#f0c58c" stroke-width=".35" transform="translate(-.2 -.2)"/></g>';
    ladderPts[a]=[...Array(8).keys()].map(k=>[p0[0]+dx*(k+1)/8,p0[1]+dy*(k+1)/8])}
+  /* snakes: shadow, outline, body, spotted pattern, pale belly stripe, glossy line and a tapered tail; faces go on the overlay */
   let si=0;for(const a in SL_SNAKES){const p0=C(+a),p1=C(SL_SNAKES[a]),dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,w=Math.min(9,len*.3),col=SNAKE_COL[si++%SNAKE_COL.length];
    const c1=[p0[0]+dx*.3+nx*w,p0[1]+dy*.3+ny*w],c2=[p0[0]+dx*.7-nx*w,p0[1]+dy*.7-ny*w],d='M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ');
-   s+='<path d="'+d+'" stroke="#17142e" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+col+'" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="rgba(23,20,46,.35)" stroke-width="2.5" fill="none" stroke-dasharray="1.4 2.2"/>';
-   const ang=Math.atan2(c1[1]-p0[1],c1[0]-p0[0])*180/Math.PI+180;
-   s+='<g transform="translate('+p0[0]+' '+p0[1]+') rotate('+ang.toFixed(1)+')"><path d="M2.6 0l1.6-.6M2.6 0l1.6.6" stroke="#ff3b4f" stroke-width=".35"/><ellipse rx="2.7" ry="2.1" fill="'+col+'" stroke="#17142e" stroke-width=".45"/><circle cx="1" cy="-.85" r=".7" fill="#fff"/><circle cx="1" cy=".85" r=".7" fill="#fff"/><circle cx="1.2" cy="-.85" r=".35" fill="#17142e"/><circle cx="1.2" cy=".85" r=".35" fill="#17142e"/></g>';
-   snakePts[a]=bezierPts(p0,c1,c2,p1,22)}
-  map.innerHTML=s+'</svg>';const tk=pieceLayer(map.firstChild,ps.map(p=>p.color),2.3);const die=dieBox();
+   const ta=Math.atan2(p1[1]-c2[1],p1[0]-c2[0])*180/Math.PI;
+   s+='<path d="'+d+'" stroke="#000" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".22" transform="translate(.9 1.1)"/>'
+    +'<g transform="translate('+p1[0]+' '+p1[1]+') rotate('+ta.toFixed(1)+')"><path d="M-.4-1.55Q3.6-.2 4.6 0 3.6.2-.4 1.55Z" fill="'+col+'" stroke="#17142e" stroke-width=".4"/></g>'
+    +'<path d="'+d+'" stroke="#17142e" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+col+'" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+    +'<path d="'+d+'" stroke="'+mixHex(col,'#000000',.3)+'" stroke-width="2.8" fill="none" stroke-dasharray=".01 2.4" stroke-linecap="round" opacity=".55"/>'
+    +'<path d="'+d+'" stroke="'+mixHex(col,'#ffffff',.55)+'" stroke-width=".9" fill="none" stroke-linecap="round"/>'
+    +'<path d="'+d+'" stroke="#fff" stroke-width=".3" fill="none" opacity=".6" transform="translate(-.45 -.45)"/>';
+   const ang=Math.atan2(c1[1]-p0[1],c1[0]-p0[0])*180/Math.PI+180;heads.push({p0,ang,col});snakePts[a]=bezierPts(p0,c1,c2,p1,22)}
+  s+='</g></svg>';
+  /* overlay: faces that blink, sway and flick their tongues; clouds; butterflies; sparkles on the trophy */
+  let o2='<svg class="amb" viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="slClip2"><rect x="-17" y="-3" width="121" height="106" rx="4"/></clipPath></defs><g clip-path="url(#slClip2)">';
+  [[-9,8,.55,34],[-8,38,.45,42]].forEach(([x,y,sc,d],k)=>{o2+='<g class="amb-cloud" style="--d:'+d+'s;animation-delay:-'+(k*11)+'s"><g transform="translate('+x+' '+y+') scale('+sc+')" opacity=".95"><ellipse rx="6" ry="2.6" fill="#fff"/><circle cx="-2.4" cy="-1.4" r="2.4" fill="#fff"/><circle cx="1.4" cy="-2" r="3" fill="#fff"/></g></g>'});
+  heads.forEach((hd,k)=>{const c=hd.col;o2+='<g transform="translate('+hd.p0[0]+' '+hd.p0[1]+') rotate('+hd.ang.toFixed(1)+')"><g class="sway" style="animation-delay:-'+(k*.7).toFixed(1)+'s">'
+   +'<g class="tongue" style="animation-delay:-'+(k*.9).toFixed(1)+'s"><path d="M2.6 0H4.6l.9-.6M4.6 0l.9.6" stroke="#ff3b4f" stroke-width=".4" fill="none" stroke-linecap="round"/></g>'
+   +'<ellipse rx="3.1" ry="2.5" fill="#17142e"/><ellipse rx="2.7" ry="2.1" fill="'+c+'"/><ellipse cx="-.6" cy="-.9" rx="1.5" ry=".6" fill="#fff" opacity=".35"/>'
+   +'<circle cx="2.1" cy="-.45" r=".18" fill="#17142e"/><circle cx="2.1" cy=".45" r=".18" fill="#17142e"/><circle cx=".2" cy="-1.5" r=".55" fill="#ff9ccc" opacity=".7"/><circle cx=".2" cy="1.5" r=".55" fill="#ff9ccc" opacity=".7"/>'
+   +'<g class="blink" style="animation-delay:-'+(k*.6).toFixed(1)+'s"><circle cx=".9" cy="-.95" r=".8" fill="#fff" stroke="#17142e" stroke-width=".2"/><circle cx=".9" cy=".95" r=".8" fill="#fff" stroke="#17142e" stroke-width=".2"/><circle cx="1.15" cy="-.95" r=".4" fill="#17142e"/><circle cx="1.15" cy=".95" r=".4" fill="#17142e"/></g></g></g>'});
+  const bfly=(cls,c)=>'<g class="'+cls+'"><g transform="scale(.9)"><g class="wing"><path d="M0 0C-2.6-3.2-4.2-1.2-3.4.4-2.6 1.6-1 1.2 0 0Z" fill="'+c+'" stroke="#17142e" stroke-width=".25"/></g><g class="wing r"><path d="M0 0C2.6-3.2 4.2-1.2 3.4.4 2.6 1.6 1 1.2 0 0Z" fill="'+c+'" stroke="#17142e" stroke-width=".25"/></g><ellipse rx=".35" ry="1.3" fill="#17142e"/></g></g>';
+  o2+=bfly('bfly b1','#ff9f43')+bfly('bfly b2','#b48cff');
+  {const [x,y]=C(100);for(let k=0;k<5;k++){const an=k/5*Math.PI*2,px=x+Math.cos(an)*4.2,py=y+Math.sin(an)*3.8;o2+='<path class="twinkle" style="animation-delay:-'+(k*.5).toFixed(1)+'s" d="M'+px.toFixed(1)+' '+(py-1).toFixed(1)+'L'+(px+.28).toFixed(1)+' '+(py-.28).toFixed(1)+' '+(px+1).toFixed(1)+' '+py.toFixed(1)+' '+(px+.28).toFixed(1)+' '+(py+.28).toFixed(1)+' '+px.toFixed(1)+' '+(py+1).toFixed(1)+' '+(px-.28).toFixed(1)+' '+(py+.28).toFixed(1)+' '+(px-1).toFixed(1)+' '+py.toFixed(1)+' '+(px-.28).toFixed(1)+' '+(py-.28).toFixed(1)+'Z" fill="#fff6c9" stroke="#c98a0c" stroke-width=".15"/>'}}
+  o2+='</g></svg>';
+  map.innerHTML=s+o2;const tk=pieceLayer(map.firstChild,ps.map(p=>p.color),2.3);const die=dieBox();
   const restPt=(k,sq)=>{const others=pos.filter((p,j)=>j!==k&&p===sq).length,o=spread(others,others+1,2.5),b=C(sq);return [b[0]+o[0],b[1]+o[1]]};
   function place(){const g={};pos.forEach((p,k)=>{(g[p]=g[p]||[]).push(k)});for(const p in g)g[p].forEach((k,j)=>{const b=C(+p),o=spread(j,g[p].length,2.5);tk.set(k,b[0]+o[0],b[1]+o[1])})}
   function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]===0?'Start':'Square '+pos[k]})))}
@@ -1135,16 +1246,24 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
    if(LUDO_SAFE.has(i)&&st<0)s+='<path transform="translate('+(x+.5)+' '+(y+.5)+') scale(.36)" d="M0-1 .29-.4.95-.31.48.15.59.81 0 .5-.59.81-.48.15-.95-.31-.29-.4Z" fill="#b9a7e6"/>'});
   for(let q=0;q<4;q++)for(let k=0;k<5;k++){const [x,y]=homeCell(q,k);s+='<rect x="'+(x+.04)+'" y="'+(y+.04)+'" width=".92" height=".92" fill="'+LUDO_COL[q]+'" opacity=".85"/>'}
   s+='<path d="M6 6 7.5 7.5 6 9Z" fill="'+LUDO_COL[0]+'"/><path d="M6 6H9L7.5 7.5Z" fill="'+LUDO_COL[1]+'"/><path d="M9 6V9L7.5 7.5Z" fill="'+LUDO_COL[2]+'"/><path d="M6 9H9L7.5 7.5Z" fill="'+LUDO_COL[3]+'"/>';
-  map.innerHTML=s+'</svg>';
+  s+='<path transform="translate(7.5 7.5) scale(.55)" d="M0-1 .29-.4.95-.31.48.15.59.81 0 .5-.59.81-.48.15-.95-.31-.29-.4Z" fill="#fffaf0" opacity=".9"/>';
+  /* overlay: glowing frame round the active color's yard, a marker on the selected piece's landing square, and capture / home bursts */
+  map.innerHTML=s+'</svg><svg class="amb" viewBox="-.3 -.3 15.6 15.6" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect class="yardhi" width="6" height="6" rx=".45" fill="none" stroke-width=".22"/><g class="ludo-tgt" style="display:none"><circle r=".42" fill="rgba(255,194,75,.35)" stroke="#ffc24b" stroke-width=".1" stroke-dasharray=".18 .12"/></g><g class="fx"></g></svg>';
+  const amb=map.querySelector('svg.amb'),yardHi=amb.querySelector('.yardhi'),tgt=amb.querySelector('.ludo-tgt'),fxL=amb.querySelector('.fx');
+  function burst(x,y,col,count,dist){for(let k=0;k<count;k++){const c=document.createElementNS(SVGNS,'circle');c.setAttribute('r',(.09+Math.random()*.08).toFixed(2));c.setAttribute('fill',k%3?col:'#fffaf0');fxL.appendChild(c);
+    const an=k/count*Math.PI*2+Math.random()*.4,d=dist*(.7+Math.random()*.5);c.style.transform='translate('+x+'px,'+y+'px)';c.style.opacity='0';
+    try{c.animate([{transform:'translate('+x+'px,'+y+'px) scale(1)',opacity:1},{transform:'translate('+(x+Math.cos(an)*d)+'px,'+(y+Math.sin(an)*d)+'px) scale(.3)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.4,1)'})}catch(e){}
+    setTimeout(()=>c.remove(),700)}}
   const pieces=[];teams.forEach((t,a)=>t.tok.forEach((r,k)=>pieces.push({a,k})));const pid=(a,k)=>a*K+k;
   const tk=pieceLayer(map.firstChild,pieces.map(pc=>teams[pc.a].col),.36);
   function place(){const g={};pieces.forEach(pc=>{const t=teams[pc.a],r=t.tok[pc.k],key=r<0?'y'+pc.a+'_'+pc.k:r>=56?'f'+pc.a:r>50?'h'+pc.a+'_'+r:'t'+abs(t.q,r);(g[key]=g[key]||[]).push(pc)});
    for(const key in g)g[key].forEach((pc,j)=>{const t=teams[pc.a],b=ptOf(t.q,t.tok[pc.k],pc.k),o2=spread(j,g[key].length,.28);tk.set(pid(pc.a,pc.k),b[0]+o2[0],b[1]+o2[1])})}
   const home=t=>t.tok.filter(r=>r>=56).length,player=()=>teams[ti].members[teams[ti].next];
   function roster2(){plist(list,teams.map((t,a)=>({name:t.members.map(i=>ps[i].name).join(' & '),color:t.col,on:a===ti&&!over,value:home(t)+'/'+K+' home'})))}
-  const die=dieBox();
+  const die=dieBox();die.el.classList.add('tinted');
   function canMove(t,k,d){const r=t.tok[k];if(r>=56)return false;if(r<0)return d===6;return r+d<=56}
-  function turn(){if(over)return;busy=false;phase='roll';movable=[];pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));roster2();const t=teams[ti],p=ps[player()];
+  function turn(){if(over)return;busy=false;phase='roll';movable=[];pieces.forEach(pc=>{tk.cls(pid(pc.a,pc.k),'sel',false);tk.cls(pid(pc.a,pc.k),'can',false)});roster2();const t=teams[ti],p=ps[player()];
+   const yb=[[0,0],[9,0],[9,9],[0,9]][t.q];yardHi.setAttribute('x',yb[0]);yardHi.setAttribute('y',yb[1]);yardHi.setAttribute('stroke',t.col);tgt.style.display='none';die.el.style.setProperty('--pc',t.col);
    const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(p,t.members.length>1?'Playing for '+t.name:'Playing '+t.name),h('div',{class:'die-row'},die.el),h('div',{class:'muted ludo-last'},last),b);setFocus(b);
    F.status.replaceChildren(whoSpan(p),' · roll the die'+(sixes?' again':''))}
   function roll(){if(busy||over||phase!=='roll')return;busy=true;dv=1+Math.floor(Math.random()*6);die.roll(dv,()=>later(afterRoll,200))}
@@ -1155,14 +1274,15 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
    phase='choose';sel=0;setFocus(null);showSel();
    panel.replaceChildren(turnHead(p,'You rolled '+dv),h('div',{class:'die-row'},die.el),h('p',{class:'muted'},'◀ ▶ choose a piece, OK moves it.'));
    F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · choose a piece')}
-  function showSel(){pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'can',pc.a===ti&&movable.includes(pc.k)&&phase==='choose'));if(phase==='choose')tk.cls(pid(ti,movable[sel]),'sel',true)}
+  function showSel(){pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'can',pc.a===ti&&movable.includes(pc.k)&&phase==='choose'));
+   if(phase==='choose'){const t=teams[ti],k=movable[sel],r=t.tok[k],to=ptOf(t.q,r<0?0:r+dv,k);tk.cls(pid(ti,k),'sel',true);tgt.setAttribute('transform','translate('+to[0]+' '+to[1]+')');tgt.style.display=''}else tgt.style.display='none'}
   function choose(){if(phase!=='choose'||busy)return;busy=true;phase='move';const t=teams[ti],k=movable[sel],r=t.tok[k],p=ps[player()];showSel();
    const path=[];if(r<0)path.push(0);else for(let x=r+1;x<=r+dv;x++)path.push(x);const nr=path[path.length-1];t.tok[k]=nr;
    const stepMs=200;tk.hop(pid(ti,k),path.map(x=>ptOf(t.q,x,k)),stepMs,.5);path.forEach((x,j)=>later(()=>boing(j),stepMs*j));
    later(()=>{let bonus=dv===6,msg=p.name+' moved '+(r<0?'a piece out':dv+' squares')+'.';
     if(nr<=50&&!LUDO_SAFE.has(abs(t.q,nr))){const a0=abs(t.q,nr);teams.forEach((o2,b)=>{if(b===ti)return;o2.tok.forEach((r2,k2)=>{if(r2>=0&&r2<=50&&abs(o2.q,r2)===a0){o2.tok[k2]=-1;bonus=true;msg=p.name+' knocked a '+o2.name+' piece back to start!';sfx.bad();
-      const id=pid(b,k2),at=tk.at(id),y=yardPt(o2.q,k2);tk.glide(id,[[(at[0]+y[0])/2,Math.min(at[1],y[1])-3],y],700,'spin')}})})}
-    if(nr>=56){bonus=true;msg=p.name+' got a piece home!';sfx.good();confetti(30)}
+      const id=pid(b,k2),at=tk.at(id),y=yardPt(o2.q,k2);burst(at[0],at[1],o2.col,14,1.1);tk.glide(id,[[(at[0]+y[0])/2,Math.min(at[1],y[1])-3],y],700,'spin')}})})}
+    if(nr>=56){bonus=true;msg=p.name+' got a piece home!';sfx.good();const fp=finishPt(t.q);burst(fp[0],fp[1],'#ffc24b',18,1.6);tk.cls(pid(ti,k),'cheer',true);later(()=>tk.cls(pid(ti,k),'cheer',false),900);confetti(30)}
     last=msg;F.status.replaceChildren(msg);
     later(()=>{place();if(teams[ti].tok.every(x=>x>=56)){win();return}if(bonus){turn()}else endTurn()},nr>=56||msg.indexOf('knocked')>0?750:150)},stepMs*path.length+80)}
   function endTurn(){sixes=0;const t=teams[ti];t.next=(t.next+1)%t.members.length;ti=(ti+1)%teams.length;turn()}
@@ -1175,7 +1295,7 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.6'.indexOf('__')===0?'dev':'1.6';
+const APP_VERSION='1.7'.indexOf('__')===0?'dev':'1.7';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
