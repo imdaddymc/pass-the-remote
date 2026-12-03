@@ -67,7 +67,12 @@ p{margin:0}
 .brand h1{font-size:2.7rem;letter-spacing:-.01em}
 .brand h1 span{color:var(--focus)}
 .brand p{color:var(--muted);margin-top:.3rem}
-.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:1.1rem}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:.8rem}
+/* eleven games: tiles are laid out sideways (picture left, words right) so three rows fit */
+.tiles .tile{display:grid;grid-template-columns:4.6rem minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;column-gap:.9rem;row-gap:.15rem;padding:.6rem .9rem}
+.tiles .tile .art{grid-row:1/4;grid-column:1;min-height:0;height:100%}.tiles .tile .art svg{max-height:4.2rem}
+.tiles .tile>.meta,.tiles .tile>h3,.tiles .tile>.desc{grid-column:2}.tiles .tile h3{font-size:1.2rem}
+.home .brand h1{font-size:2.3rem}
 .tile{background:var(--panel);border-radius:1rem;padding:.9rem 1.1rem 1rem;display:flex;flex-direction:column;gap:.25rem;min-height:0;overflow:hidden}
 .tile .art{flex:1;min-height:3rem;display:flex;align-items:center;justify-content:center}
 .tile .art svg{height:100%;max-height:6rem;width:auto;max-width:100%}
@@ -312,6 +317,52 @@ a.btn{text-decoration:none}
 .trade-grid .opt-val{min-width:4rem}
 .offer{font-size:1.3rem;line-height:1.5}
 .btn.pick .dot{width:.9rem;height:.9rem;border-radius:50%}
+/* board games: pieces, cards, die, confetti */
+.tok-in{transform-box:fill-box;transform-origin:center}
+.tok .ring{display:none}
+.tok.sel .ring{display:block;animation:ringPulse .8s ease-in-out infinite alternate}
+@keyframes ringPulse{to{opacity:.35}}
+.tok.can .tok-in{animation:bob .6s ease-in-out infinite alternate}
+.tok.sel .tok-in{animation:bob .35s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-12%) scale(1.06)}}
+.tok.cheer .tok-in{animation:cheer .32s ease-in-out infinite alternate}
+@keyframes cheer{0%{transform:translateY(0) scale(1,1)}100%{transform:translateY(-45%) scale(1.25,1.25) rotate(10deg)}}
+.tok.stuck .tok-in{animation:jiggle .5s ease-in-out infinite}
+@keyframes jiggle{0%,100%{transform:rotate(0) scale(1,1)}25%{transform:rotate(-9deg) scale(1.06,.92)}75%{transform:rotate(9deg) scale(.94,1.06)}}
+.isle.bg{grid-template-columns:minmax(0,1fr) 21rem}
+.plist-box{background:var(--panel);border-radius:.9rem;padding:.5rem .6rem;display:flex;flex-direction:column;gap:.15rem;min-height:0;overflow:hidden}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.25rem .55rem;border-radius:.45rem;font-size:.95rem}
+.prow .dot{width:.8rem;height:.8rem;border-radius:50%;background:var(--pc)}
+.prow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pv{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.85em;white-space:nowrap}
+.prow.on{background:var(--pc);color:var(--dark-ink)}.prow.on .dot{background:var(--dark-ink)}.prow.on .pv{color:var(--dark-ink)}
+.isle.bg.many .prow{padding:0 .5rem;font-size:.78rem;line-height:1.25}.isle.bg.many .plist-box{gap:.05rem;padding:.4rem .5rem}
+.isle.bg .isle-panel{align-items:stretch}
+.ccard{perspective:40rem;height:5.6rem}
+.isle.bg .isle-turn .nm{font-size:1.7rem}.isle.bg.many .isle-turn .nm{font-size:1.35rem}.isle.bg.many .isle-panel{gap:.4rem;padding:.6rem .8rem}.isle.bg.many .isle-panel>.btn.big{font-size:1.05rem;padding:.5rem 1rem}.isle.bg.many .isle-turn .muted{font-size:.85rem}
+.cc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.ccard.flip .cc-in{animation:ccflip .75s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ccflip{0%{transform:rotateY(180deg) scale(.85)}60%{transform:rotateY(-12deg) scale(1.06)}100%{transform:rotateY(0) scale(1)}}
+.cc-front,.cc-back{position:absolute;inset:0;border-radius:.9rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem}
+.cc-front{background:#fffaf0;color:var(--dark-ink);box-shadow:0 .4rem 1.2rem rgba(0,0,0,.35)}
+.cc-back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ff7ac6 0 .7rem,#ffd1e6 .7rem 1.4rem)}
+.cc-blobs{display:flex;gap:.6rem}.cc-blobs .blob{width:2.6rem;height:2.6rem;border-radius:1rem;border:.18rem solid var(--dark-ink)}
+.cc-name{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.cc-land svg{height:2.8rem;width:2.8rem}
+.isle.bg.many .ccard{height:4.2rem}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
+.die-row{display:flex;justify-content:center;padding:.3rem 0}
+.die{width:3.8rem;height:3.8rem;box-sizing:border-box;background:#fffaf0;border-radius:.9rem;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.6rem;gap:.2rem;box-shadow:0 .35rem 0 #c9bfe0,0 .6rem 1.2rem rgba(0,0,0,.35)}
+.die i.on{background:var(--dark-ink);border-radius:50%}
+.die.rolling{animation:tumble .15s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) translateY(0)}50%{transform:rotate(180deg) translateY(-.5rem) scale(.9)}100%{transform:rotate(360deg) translateY(0)}}
+.die.land{animation:dland .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dland{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.isle.bg.many .die{width:3rem;height:3rem;padding:.4rem;border-radius:.7rem}.isle.bg.many .die-row{padding:0}
+.ludo-last{font-size:.85rem;min-height:1.2em}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-4vh;width:1vw;height:1.8vh;border-radius:2px;animation-name:fall;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes fall{to{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.tok-in{animation:none!important}.confetti{display:none}}
 </style>
 
 <div id="app"></div>
@@ -524,12 +575,12 @@ function frame(title,legendItems){const chips=h('div',{class:'chips'}),status=h(
 function confirmQuit(){openModal(m=>m.append(h('h2',null,'Leave this game?'),h('p',{class:'muted'},'Scores from this game won’t be saved. The clock is paused while you decide.'),
   h('div',{class:'row'},btn('Keep playing',()=>closeModal(),'btn primary',true),btn('Leave game',()=>go(Home()),'btn'))))}
 
-function showResults(game,opts,ps,scores,unit){const max=Math.max(...scores);const win=ps.filter((p,k)=>scores[k]===max);
+function showResults(game,opts,ps,scores,unit,fmt){const max=Math.max(...scores);const win=ps.filter((p,k)=>scores[k]===max);
   if(max>0){win.forEach(p=>{stars[p.i]=(stars[p.i]||0)+1});store.set('stars',stars)}sfx.win();
   const order=ps.map((p,k)=>({p,s:scores[k]})).sort((a,b)=>b.s-a.s);
   const title=max<=0?'Nobody scored this time':win.length>1?'It’s a tie!':[h('span',{style:'color:'+win[0].color},win[0].name),' wins!'];
   openModal(m=>m.append(h('div',{class:'eyebrow'},game.name+' · final score'),h('h2',null,title),
-    h('div',{class:'ranks'+(order.length>5?' many':'')},order.map((o,k)=>h('div',{class:'rank'+(o.s===max&&max>0?' top':''),style:'--pc:'+o.p.color},h('span',{class:'pos'},k+1),h('span',{class:'dot'}),h('span',{class:'nm'},o.p.name),h('span',{class:'sc'},o.s+' '+(o.s===1?({wins:'win',words:'word',pairs:'pair',boxes:'box',pts:'pt'}[unit]||unit):unit))))),
+    h('div',{class:'ranks'+(order.length>5?' many':'')},order.map((o,k)=>h('div',{class:'rank'+(o.s===max&&max>0?' top':''),style:'--pc:'+o.p.color},h('span',{class:'pos'},k+1),h('span',{class:'dot'}),h('span',{class:'nm'},o.p.name),h('span',{class:'sc'},fmt?fmt(o.s):o.s+' '+(o.s===1?({wins:'win',words:'word',pairs:'pair',boxes:'box',pts:'pt'}[unit]||unit):unit))))),
     max>0?h('p',{class:'muted'},(win.length>1?'Each winner':'The winner')+' earns a star in tonight’s standings.'):null,
     h('div',{class:'row'},btn('Play again',()=>go(game.play(opts)),'btn primary',true),btn('Pick another game',()=>go(Home(game.id)),'btn'))),
     {onBack:()=>go(Home(game.id))})}
@@ -880,10 +931,251 @@ const isle={id:'isle',name:'Tide Traders',meta:'2–10 players',art:ART_ISLE,
    onKey(k){if(!mode)return false;if(k==='ok'){confirmPick();return true}if(k==='back')return false;moveCursor(k);return true},
    _debug:()=>({P,V,E,T,phase,cur,goal,mode,cands,ci,storm,setupStep,nextIdx})}}};
 
-const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle];
+/* ================= BOARD GAME HELPERS (shared by Sprinkle Dash, Snakes & Ladders, Ludo) ================= */
+const SVGNS='http://www.w3.org/2000/svg';
+/* the players' pieces: little round "buddies" with faces, drawn at 0,0 with radius r */
+function buddy(c,r){const f=n=>(n*r).toFixed(2);return '<circle class="ring" r="'+f(1.45)+'" fill="none" stroke="#ffc24b" stroke-width="'+f(.28)+'"/><ellipse cy="'+f(.95)+'" rx="'+f(.85)+'" ry="'+f(.25)+'" fill="rgba(0,0,0,.28)"/><circle r="'+r+'" fill="'+c+'" stroke="#17142e" stroke-width="'+f(.16)+'"/><ellipse cx="'+f(-.36)+'" cy="'+f(-.5)+'" rx="'+f(.26)+'" ry="'+f(.16)+'" fill="#fff" opacity=".6"/>'
+ +'<circle cx="'+f(-.32)+'" cy="'+f(-.06)+'" r="'+f(.22)+'" fill="#fff"/><circle cx="'+f(.32)+'" cy="'+f(-.06)+'" r="'+f(.22)+'" fill="#fff"/><circle cx="'+f(-.27)+'" cy="'+f(-.02)+'" r="'+f(.11)+'" fill="#17142e"/><circle cx="'+f(.37)+'" cy="'+f(-.02)+'" r="'+f(.11)+'" fill="#17142e"/>'
+ +'<path d="M'+f(-.28)+' '+f(.3)+'Q0 '+f(.62)+' '+f(.28)+' '+f(.3)+'" stroke="#17142e" stroke-width="'+f(.11)+'" fill="none" stroke-linecap="round"/>'}
+/* a layer of pieces inside an <svg>; positions are in the svg's own units. Moves are animated (bouncy hops, glides) but
+   game logic never waits on an animation: it uses later() timers of the same length. */
+function pieceLayer(svgRoot,colors,r){const g=document.createElementNS(SVGNS,'g');svgRoot.appendChild(g);const at=[];
+ const els=colors.map((c,i)=>{const e=document.createElementNS(SVGNS,'g');e.setAttribute('class','tok');const inner=document.createElementNS(SVGNS,'g');inner.setAttribute('class','tok-in');inner.innerHTML=buddy(c,r);e.appendChild(inner);g.appendChild(e);at[i]=[0,0];return e});
+ const T=(x,y,extra)=>'translate('+x.toFixed(2)+'px,'+y.toFixed(2)+'px)'+(extra||'');
+ function stop(i){try{els[i].getAnimations().forEach(a=>a.cancel())}catch(e){}}
+ function set(i,x,y){stop(i);at[i]=[x,y];els[i].style.transform=T(x,y)}
+ function front(i){g.appendChild(els[i])}
+ function anim(i,frames,ms,easing){stop(i);front(i);const last=frames[frames.length-1];at[i]=[last.x,last.y];els[i].style.transform=T(last.x,last.y);
+  if(!els[i].animate||ms<=0)return;try{els[i].animate(frames.map(f=>({transform:T(f.x,f.y,f.t),offset:f.o})),{duration:ms,easing:easing||'linear'})}catch(e){}}
+ /* hop along a list of points: each step is a little jump with a squash on landing */
+ function hop(i,pts,stepMs,height){if(!pts.length)return;const h2=height==null?r*1.6:height,N=pts.length,fr=[{x:at[i][0],y:at[i][1],o:0}];let px=at[i][0],py=at[i][1];
+  pts.forEach((p,k)=>{fr.push({x:(px+p[0])/2,y:(py+p[1])/2-h2,t:' scale(1.1,0.94)',o:(k+.5)/N});fr.push({x:p[0],y:p[1],t:k===N-1?'':' scale(1.08,0.9)',o:(k+1)/N});px=p[0];py=p[1]});
+  anim(i,fr,stepMs*N)}
+ /* glide smoothly through points (slides, ladders, snakes), with optional wobble or spin */
+ function glide(i,pts,ms,style){const fr=[{x:at[i][0],y:at[i][1],o:0}];pts.forEach((p,k)=>{const o=(k+1)/pts.length;let t='';
+   if(style==='spin')t=' rotate('+Math.round(o*720)+'deg)';else if(style==='wiggle')t=' rotate('+(k%2?14:-14)+'deg)';else if(style==='climb')t=' rotate('+(k%2?6:-6)+'deg) scale(1.05)';
+   fr.push({x:p[0],y:p[1],t,o})});fr[fr.length-1].t='';anim(i,fr,ms,'ease-in-out')}
+ function cls(i,c,on){els[i].classList.toggle(c,!!on)}
+ return {els,set,hop,glide,cls,at:i=>at[i].slice()}}
+/* place several pieces sharing one spot in a small ring so they stay visible */
+function spread(k,count,r){if(count<=1)return [0,0];const a=k/count*Math.PI*2-Math.PI/2,d=r*(count>4?1.05:.8);return [Math.cos(a)*d,Math.sin(a)*d]}
+function bezierPts(p0,c1,c2,p1,n){const out=[];for(let k=1;k<=n;k++){const t=k/n,u=1-t;out.push([u*u*u*p0[0]+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*p1[0],u*u*u*p0[1]+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*p1[1]])}return out}
+/* an HTML die that tumbles before it lands */
+function dieBox(){const el=h('div',{class:'die'});const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+ const face=v=>{el.replaceChildren(...[...Array(9).keys()].map(k=>h('i',{class:PIPS[v].includes(k)?'on':''})))};face(1);
+ return {el,face,roll(v,done){el.classList.remove('land');el.classList.add('rolling');let k=0;const tick=()=>{if(k++<7){face(1+Math.floor(Math.random()*6));sfx.move();later(tick,75)}else{el.classList.remove('rolling');void el.offsetWidth;el.classList.add('land');face(v);sfx.tick();done&&done()}};tick()}}}
+/* confetti for a win, or a small burst of sparkles */
+function confetti(count){const box=h('div',{class:'confetti'});document.body.append(box);const cols=['#ff6b5e','#ffc24b','#5fdc8b','#4fb3ff','#b48cff','#ff7ac6'];
+ for(let k=0;k<(count||90);k++){const s=h('i',{style:'left:'+(Math.random()*100)+'%;background:'+cols[k%cols.length]+';animation-delay:'+(Math.random()*.6).toFixed(2)+'s;animation-duration:'+(1.8+Math.random()*1.4).toFixed(2)+'s;--dx:'+(Math.random()*16-8).toFixed(1)+'vw;--rot:'+Math.round(Math.random()*720)+'deg'});box.append(s)}
+ setTimeout(()=>box.remove(),4200)}
+const boing=k=>tone(480+(k%5)*70,.07,'triangle',.05);
+const whee=up=>{for(let k=0;k<8;k++)tone(up?400+k*70:900-k*70,.08,'sine',.05,k*.06)};
+function plist(el,rows){el.replaceChildren(...rows.map(r=>h('div',{class:'prow'+(r.on?' on':''),style:'--pc:'+r.color},h('span',{class:'dot'}),h('span',{class:'nm'},r.name),h('span',{class:'pv'},r.value))))}
+function turnHead(p,line){return h('div',{class:'isle-turn',style:'--pc:'+p.color},h('div',{class:'eyebrow'},'Pass the remote to'),h('div',{class:'nm'},p.name),line?h('div',{class:'muted'},line):null)}
+
+/* ---- Sprinkle Dash (candy color-card race) ---- */
+const CANDY=[{n:'Cherry',c:'#ff5d73'},{n:'Orange',c:'#ff9f43'},{n:'Lemon',c:'#ffd84d'},{n:'Mint',c:'#5fdc8b'},{n:'Berry',c:'#4fb3ff'},{n:'Grape',c:'#b48cff'}];
+const LANDMARKS=[{n:'Toffee Town',c:'#c9864a',g:'<path d="M-3 2.6V-.4L0-3 3-.4V2.6Z" fill="#7a4a1e"/><rect x="-.8" y=".4" width="1.6" height="2.2" fill="#ffe3b0"/>'},
+ {n:'Jellybean Junction',c:'#ff7ac6',g:'<ellipse cx="-1.6" cy=".6" rx="1.3" ry=".9" fill="#ff5d73" transform="rotate(-25 -1.6 .6)"/><ellipse cx="1.4" cy="1" rx="1.3" ry=".9" fill="#5fdc8b" transform="rotate(20 1.4 1)"/><ellipse cx="0" cy="-1.4" rx="1.3" ry=".9" fill="#ffd84d"/>'},
+ {n:'Marshmallow Meadow',c:'#bfe8c9',g:'<rect x="-2.8" y="-.6" width="2.4" height="2.8" rx=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".3"/><rect x=".4" y="-1.8" width="2.4" height="2.8" rx=".9" fill="#fff" stroke="#c8b9e6" stroke-width=".3"/>'},
+ {n:'Sherbet Shore',c:'#7fd3ff',g:'<path d="M-3 1.6Q-1.5 .4 0 1.6T3 1.6" stroke="#fff" stroke-width=".7" fill="none"/><circle cx="0" cy="-1.2" r="1.7" fill="#ffb38a"/><circle cx="-.6" cy="-1.7" r=".5" fill="#fff" opacity=".7"/>'}];
+const ART_CANDY='<svg viewBox="0 0 120 84"><path d="M14 66C30 66 30 44 48 44S66 24 86 24 104 12 108 12" stroke="#f6f1e7" stroke-width="9" fill="none" stroke-linecap="round"/><g stroke="#17142e" stroke-width="1.5"><rect x="9" y="60" width="11" height="11" rx="3" fill="#ff5d73"/><rect x="26" y="52" width="11" height="11" rx="3" fill="#ffd84d"/><rect x="42" y="38" width="11" height="11" rx="3" fill="#5fdc8b"/><rect x="60" y="32" width="11" height="11" rx="3" fill="#4fb3ff"/><rect x="78" y="18" width="11" height="11" rx="3" fill="#b48cff"/></g><path d="M98 20h14l-2 12h-10z" fill="#ff9f43" stroke="#17142e" stroke-width="1.5"/><circle cx="105" cy="16" r="6" fill="#ff7ac6" stroke="#17142e" stroke-width="1.5"/><circle cx="105" cy="9" r="2.4" fill="#ff5d73"/><circle cx="31" cy="44" r="6" fill="#ffc24b" stroke="#17142e" stroke-width="1.5"/><circle cx="29" cy="43" r="1.2" fill="#17142e"/><circle cx="33" cy="43" r="1.2" fill="#17142e"/></svg>';
+const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY,
+ blurb:'Draw color cards and hop along a sugary trail to Cupcake Summit. Great for little ones: no reading needed.',
+ rules:['Press OK to draw a card, then hop to the next space of that color. Two blobs on the card means the second one.','Treat cards zoom you to a landmark, even one behind you!','Land on a rainbow slide to whizz ahead. Land in caramel and you’re stuck for a turn.','First to Cupcake Summit wins.'],
+ options:()=>[{key:'len',label:'Trail length',values:[48,84],labels:['Short (48 spaces)','Long (84 spaces)'],def:1}],
+ play(o){const ps=roster(),n=ps.length,L=o.len||84,per=12,rows=Math.ceil(L/per),GX=11,GY=13.5,TOP=24;
+  const P=i=>{if(i>=L){const q=P(L-1);return [q[0],q[1]-GY]}const r=Math.floor(i/per),c=i%per,col=r%2?per-1-c:c;return [9+col*GX,TOP+(rows-1-r)*GY]};
+  /* special spaces */
+  const used=new Set([0]);const take=f=>{let i=Math.max(2,Math.min(L-3,Math.round(L*f)));while(used.has(i)||used.has(i-1)||used.has(i+1))i++;used.add(i);return i};
+  const land=LANDMARKS.map((m,k)=>Object.assign({i:take([.13,.36,.58,.8][k])},m));
+  const slides=[[take(.2),.17],[take(.62),.15]].map(([a,d])=>{let b=Math.min(L-4,a+Math.round(L*d));while(used.has(b))b++;used.add(b);return {a,b}});
+  const sticky=[take(.29),take(.48),take(.9)];
+  const kind={},col={};land.forEach((m,k)=>kind[m.i]='land'+k);sticky.forEach(i=>kind[i]='sticky');let ck=0;
+  for(let i=1;i<L;i++){if(kind[i]&&kind[i].indexOf('land')===0)continue;col[i]=ck%6;ck++}
+  /* deck: 8 single + 2 double of each color, plus one treat card per landmark */
+  let deck=[];const fresh=()=>{deck=[];CANDY.forEach((c,k)=>{for(let j=0;j<8;j++)deck.push({c:k,x:1});for(let j=0;j<2;j++)deck.push({c:k,x:2})});land.forEach((m,k)=>deck.push({l:k}));shuffle(deck)};fresh();
+  const pos=ps.map(()=>0),stuck=ps.map(()=>false);let cur=0,busy=false,over=false,lastCard=null;
+  const F=frame('Sprinkle Dash',[['OK','Draw a card'],['BACK','Menu']]);
+  const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
+  F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
+  /* ---- board picture ---- */
+  const W=9*2+GX*(per-1),H=TOP+(rows-1)*GY+12;let s='<svg viewBox="-2 -4 '+(W+4)+' '+(H+6)+'" preserveAspectRatio="xMidYMid meet"><defs><pattern id="sprk" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#ffe7f1"/><rect x="1" y="1" width="2" height=".7" rx=".35" fill="#ff7ac6" transform="rotate(30 2 1.3)"/><rect x="3.6" y="3.8" width="2" height=".7" rx=".35" fill="#4fb3ff" transform="rotate(-40 4.6 4.1)"/><rect x=".6" y="4" width="1.6" height=".7" rx=".35" fill="#ffd84d"/></pattern></defs>';
+  s+='<rect x="-2" y="-4" width="'+(W+4)+'" height="'+(H+6)+'" rx="5" fill="url(#sprk)" opacity=".16"/>';
+  let road='M'+P(0).join(' ');for(let i=1;i<=L;i++)road+='L'+P(i).join(' ');
+  s+='<path d="'+road+'" stroke="#f6f1e7" stroke-width="8.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/><path d="'+road+'" stroke="#ffd1e6" stroke-width="1" stroke-dasharray="1.2 3" fill="none"/>';
+  const slideCurve=sl=>{const a=P(sl.a),b=P(sl.b),mx=(a[0]+b[0])/2,dx=mx<W/2?-1:1;return [a,[a[0]+dx*16,a[1]-4],[b[0]+dx*16,b[1]+4],b]};
+  for(let i=0;i<L;i++){const [x,y]=P(i);
+   if(i===0){s+='<rect x="'+(x-4.6)+'" y="'+(y-4.6)+'" width="9.2" height="9.2" rx="2.4" fill="#f6f1e7" stroke="#17142e" stroke-width=".5"/><text x="'+x+'" y="'+(y+1.1)+'" font-size="2.9" font-weight="800" text-anchor="middle" fill="#17142e">START</text>';continue}
+   const k=kind[i];
+   if(k&&k.indexOf('land')===0){const m=land[+k.slice(4)];s+='<circle cx="'+x+'" cy="'+y+'" r="5.4" fill="'+m.c+'" stroke="#17142e" stroke-width=".55"/><g transform="translate('+x+' '+y+')">'+m.g+'</g><text x="'+x+'" y="'+(y-6.6)+'" font-size="2.6" font-weight="800" text-anchor="middle" fill="#f6f1e7" stroke="#17142e" stroke-width=".5" paint-order="stroke">'+m.n+'</text>';continue}
+   const c=CANDY[col[i]].c;s+='<rect x="'+(x-4.3)+'" y="'+(y-4.3)+'" width="8.6" height="8.6" rx="2.2" fill="'+c+'" stroke="#17142e" stroke-width=".5"/><rect x="'+(x-3.3)+'" y="'+(y-3.5)+'" width="3.2" height="1.1" rx=".55" fill="#fff" opacity=".45"/>';
+   if(k==='sticky')s+='<path d="M'+(x-4.3)+' '+(y-1.4)+'Q'+(x-2.6)+' '+(y+3.6)+' '+(x-1.4)+' '+(y-.6)+'Q'+(x)+' '+(y+4.6)+' '+(x+1.4)+' '+(y-.8)+'Q'+(x+2.8)+' '+(y+3.4)+' '+(x+4.3)+' '+(y-1.4)+'V'+(y-4.3)+'H'+(x-4.3)+'Z" fill="#a8641f" stroke="#17142e" stroke-width=".4"/><text x="'+x+'" y="'+(y-5.4)+'" font-size="2.2" font-weight="800" text-anchor="middle" fill="#ffd59a" stroke="#17142e" stroke-width=".45" paint-order="stroke">caramel</text>';
+   if(slides.some(sl=>sl.a===i))s+='<text x="'+x+'" y="'+(y-5.4)+'" font-size="2.2" font-weight="800" text-anchor="middle" fill="#fff" stroke="#17142e" stroke-width=".45" paint-order="stroke">slide!</text>'}
+  slides.forEach(sl=>{const [a,c1,c2,b]=slideCurve(sl),d='M'+a.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+b.join(' ');s+='<path d="'+d+'" stroke="#17142e" stroke-width="6.2" fill="none" stroke-linecap="round" opacity=".55"/>';
+   ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.1" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
+  {const [x,y]=P(L);s+='<g transform="translate('+x+' '+(y+1)+')"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".5"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".45"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".45"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".45"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".4"/></g><text x="'+x+'" y="'+(y-8.2)+'" font-size="2.8" font-weight="800" text-anchor="middle" fill="#ffc24b" stroke="#17142e" stroke-width=".5" paint-order="stroke">Cupcake Summit</text>'}
+  map.innerHTML=s+'</svg>';const svg=map.firstChild;const tk=pieceLayer(svg,ps.map(p=>p.color),2.2);
+  function place(){const groups={};pos.forEach((p,k)=>{(groups[p]=groups[p]||[]).push(k)});for(const p in groups)groups[p].forEach((k,j)=>{const b=P(+p),o=spread(j,groups[p].length,2.6);tk.set(k,b[0]+o[0],b[1]+o[1])})}
+  const restPt=(k,i)=>{const others=pos.filter((p,j)=>j!==k&&p===i).length,o=spread(others,others+1,2.6),b=P(i);return [b[0]+o[0],b[1]+o[1]]};
+  function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]>=L?'🧁 Summit':stuck[k]?'Stuck!':pos[k]===0?'Start':(L-pos[k])+' to go'})))}
+  /* ---- the card ---- */
+  const card=h('div',{class:'ccard'},h('div',{class:'cc-in'},h('div',{class:'cc-back'}),h('div',{class:'cc-front'})));
+  function cardFace(cd){const f=card.querySelector('.cc-front');if(!cd){f.replaceChildren(h('div',{class:'cc-name'},'Draw a card!'));return}
+   if(cd.l!=null){const m=LANDMARKS[cd.l];f.replaceChildren(h('div',{class:'cc-land',html:'<svg viewBox="-6 -6 12 12"><circle r="5.6" fill="'+m.c+'" stroke="#17142e" stroke-width=".5"/>'+m.g+'</svg>'}),h('div',{class:'cc-name'},m.n));return}
+   const c=CANDY[cd.c];f.replaceChildren(h('div',{class:'cc-blobs'},[...Array(cd.x)].map(()=>h('span',{class:'blob',style:'background:'+c.c}))),h('div',{class:'cc-name'},(cd.x>1?'Double ':'')+c.n))}
+  function flip(cd){cardFace(cd);card.classList.remove('flip');void card.offsetWidth;card.classList.add('flip')}
+  /* ---- turns ---- */
+  function turn(){if(over)return;busy=false;roster2();
+   if(stuck[cur]){const b=btn('Wiggle free',()=>{if(busy)return;stuck[cur]=false;tk.cls(cur,'stuck',false);sfx.tick();cur=(cur+1)%n;turn()},'btn primary big',true);
+    panel.replaceChildren(turnHead(ps[cur],'Stuck in caramel! You miss this turn.'),card,b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),' is stuck in sticky caramel');return}
+   const b=btn('Draw a card',draw,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],lastCard),card,b);setFocus(b);
+   F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · draw a card')}
+  function target(cd,from){if(cd.l!=null)return land[cd.l].i;let hits=0;for(let i=from+1;i<L;i++){if(col[i]===cd.c&&kind[i]!=='x'){hits++;if(hits===cd.x)return i}}return L}
+  function draw(){if(busy||over)return;busy=true;if(!deck.length)fresh();const cd=deck.pop();flip(cd);sfx.tick();
+   const who=cur,from=pos[who],to=target(cd,from);
+   lastCard=ps[who].name+' drew '+(cd.l!=null?'a treat card: '+LANDMARKS[cd.l].n:(cd.x>1?'Double ':'')+CANDY[cd.c].n);
+   F.status.replaceChildren(whoSpan(ps[who]),' drew ',h('strong',null,cd.l!=null?LANDMARKS[cd.l].n+'!':(cd.x>1?'Double ':'')+CANDY[cd.c].n));
+   later(()=>move(who,from,to,cd.l!=null),750)}
+  function move(who,from,to,treat){const steps=[];if(to>from)for(let i=from+1;i<=to;i++)steps.push(i);else for(let i=from-1;i>=to;i--)steps.push(i);
+   const stepMs=Math.max(70,Math.min(240,2400/Math.max(1,steps.length)));
+   if(treat&&steps.length>6){/* treat cards fly straight there in one big arc */pos[who]=to;const end=restPt(who,to),a=tk.at(who);tk.glide(who,[[(a[0]+end[0])/2,Math.min(a[1],end[1])-18],end],900,'spin');whee(to>from);later(()=>arrive(who),1000);return}
+   pos[who]=to;const pts=steps.map((i,k)=>k===steps.length-1?restPt(who,i):P(i));tk.hop(who,pts,stepMs);steps.forEach((i,k)=>later(()=>boing(k),stepMs*k));
+   later(()=>arrive(who),stepMs*steps.length+120)}
+  function arrive(who){roster2();const p=pos[who];
+   if(p>=L){over=true;busy=true;tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
+    later(()=>showResults(candy,o,ps,pos.slice(),'',s2=>s2>=L?'Summit!':(L-s2)+' to go'),2400);return}
+   const sl=slides.find(x=>x.a===p);
+   if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found a rainbow slide! Wheee!'));whee(true);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
+    tk.glide(who,bezierPts(a,c1,c2,end,18),1100,'spin');later(()=>{place();next()},1250);return}
+   if(kind[p]==='sticky'){stuck[who]=true;tk.cls(who,'stuck',true);sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' squelched into caramel! Stuck for a turn.'));later(()=>{place();next()},900);return}
+   place();next()}
+  function next(){cur=(cur+1)%n;turn()}
+  return {render(r){r.append(F.root);place();cardFace(null);turn()},onBack:confirmQuit,_debug:()=>({pos,stuck,L,kind,col,slides,land,cur,busy,over})}}};
+
+/* ---- Snakes & Ladders ---- */
+const ART_SNAKES='<svg viewBox="0 0 120 84"><g stroke="#17142e" stroke-width="1"><rect x="20" y="6" width="72" height="72" rx="6" fill="#fff3d6"/><path d="M20 30H92M20 54H92M44 6V78M68 6V78" stroke="#e8d3a6"/></g><g stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"><path d="M34 70 70 20M44 74 80 24"/><path d="M38 64l10 4M45 54l10 4M52 44l10 4M59 34l10 4" stroke-width="2.6"/></g><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#17142e" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#5fdc8b" stroke-width="6.5" fill="none" stroke-linecap="round"/><path d="M86 16C64 26 98 40 70 50S44 66 30 64" stroke="#2f9d5c" stroke-width="6.5" fill="none" stroke-dasharray="3 6"/><circle cx="88" cy="15" r="6" fill="#5fdc8b" stroke="#17142e" stroke-width="1.5"/><circle cx="86" cy="13" r="1.6" fill="#fff"/><circle cx="91" cy="13" r="1.6" fill="#fff"/><circle cx="86.4" cy="13.3" r=".8" fill="#17142e"/><circle cx="91.4" cy="13.3" r=".8" fill="#17142e"/></svg>';
+const SL_LADDERS={4:25,13:46,33:49,42:63,50:69,62:81,74:92},SL_SNAKES={27:5,40:3,43:18,54:31,66:45,76:58,89:53,95:75,99:41};
+const SNAKE_COL=['#5fdc8b','#ff7ac6','#ff9f43','#b48cff','#4fb3ff','#ffd84d','#2ed1c4','#ff6b5e','#c6e95b'];
+const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_SNAKES,
+ blurb:'Roll the die and race to square 100. Climb the ladders, but slither back down if you land on a snake!',
+ rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins.'],
+ options:()=>[{key:'exact',label:'Finishing',values:[true,false],labels:['Exact roll (bounce back)','Any roll gets you there'],def:0}],
+ play(o){const ps=roster(),n=ps.length,pos=ps.map(()=>0);let cur=0,busy=false,over=false,last='';
+  const F=frame('Snakes & Ladders',[['OK','Roll'],['BACK','Menu']]);
+  const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
+  F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
+  const C=sq=>{if(sq<=0)return [-7,95];const r=Math.floor((sq-1)/10),c=(sq-1)%10,x=(r%2?9-c:c)*10+5;return [x,95-r*10]};
+  const PAST=['#ffe0e6','#fff1c7','#d9f7e3','#dcecff','#efe2ff'];
+  let s='<svg viewBox="-14 -1 115 102" preserveAspectRatio="xMidYMid meet"><rect x="-.6" y="-.6" width="101.2" height="101.2" rx="2" fill="#17142e"/>';
+  for(let sq=1;sq<=100;sq++){const [x,y]=C(sq),r=Math.floor((sq-1)/10);s+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="'+PAST[(sq+r)%5]+'" stroke="#c9bfe0" stroke-width=".2"/><text x="'+(x-4.2)+'" y="'+(y-2.3)+'" font-size="2.5" font-weight="700" fill="#6b5f99">'+sq+'</text>'}
+  {const [x,y]=C(100);s+='<path d="M'+(x-2.6)+' '+(y+3)+'V'+(y-2.6)+'L'+(x+3)+' '+(y-1.4)+' '+(x-2.6)+' '+(y-.2)+'" fill="#ff5d73" stroke="#17142e" stroke-width=".4"/>'}
+  s+='<text x="-7" y="86" font-size="2.6" font-weight="800" text-anchor="middle" fill="#f6f1e7">START</text>';
+  const ladderPts={},snakePts={};
+  for(const a in SL_LADDERS){const p0=C(+a),p1=C(SL_LADDERS[a]),dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy),nx=-dy/len*1.9,ny=dx/len*1.9;
+   s+='<g stroke-linecap="round"><path d="M'+(p0[0]+nx)+' '+(p0[1]+ny)+'L'+(p1[0]+nx)+' '+(p1[1]+ny)+'M'+(p0[0]-nx)+' '+(p0[1]-ny)+'L'+(p1[0]-nx)+' '+(p1[1]-ny)+'" stroke="#17142e" stroke-width="1.6"/>';
+   for(let t=.08;t<.95;t+=3.2/len)s+='<path d="M'+(p0[0]+dx*t+nx)+' '+(p0[1]+dy*t+ny)+'L'+(p0[0]+dx*t-nx)+' '+(p0[1]+dy*t-ny)+'" stroke="#17142e" stroke-width="1.3"/><path d="M'+(p0[0]+dx*t+nx)+' '+(p0[1]+dy*t+ny)+'L'+(p0[0]+dx*t-nx)+' '+(p0[1]+dy*t-ny)+'" stroke="#e6b06a" stroke-width=".7"/>';
+   s+='<path d="M'+(p0[0]+nx)+' '+(p0[1]+ny)+'L'+(p1[0]+nx)+' '+(p1[1]+ny)+'M'+(p0[0]-nx)+' '+(p0[1]-ny)+'L'+(p1[0]-nx)+' '+(p1[1]-ny)+'" stroke="#c98a4b" stroke-width=".9"/></g>';
+   ladderPts[a]=[...Array(8).keys()].map(k=>[p0[0]+dx*(k+1)/8,p0[1]+dy*(k+1)/8])}
+  let si=0;for(const a in SL_SNAKES){const p0=C(+a),p1=C(SL_SNAKES[a]),dx=p1[0]-p0[0],dy=p1[1]-p0[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,w=Math.min(9,len*.3),col=SNAKE_COL[si++%SNAKE_COL.length];
+   const c1=[p0[0]+dx*.3+nx*w,p0[1]+dy*.3+ny*w],c2=[p0[0]+dx*.7-nx*w,p0[1]+dy*.7-ny*w],d='M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ');
+   s+='<path d="'+d+'" stroke="#17142e" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="'+col+'" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="'+d+'" stroke="rgba(23,20,46,.35)" stroke-width="2.5" fill="none" stroke-dasharray="1.4 2.2"/>';
+   const ang=Math.atan2(c1[1]-p0[1],c1[0]-p0[0])*180/Math.PI+180;
+   s+='<g transform="translate('+p0[0]+' '+p0[1]+') rotate('+ang.toFixed(1)+')"><path d="M2.6 0l1.6-.6M2.6 0l1.6.6" stroke="#ff3b4f" stroke-width=".35"/><ellipse rx="2.7" ry="2.1" fill="'+col+'" stroke="#17142e" stroke-width=".45"/><circle cx="1" cy="-.85" r=".7" fill="#fff"/><circle cx="1" cy=".85" r=".7" fill="#fff"/><circle cx="1.2" cy="-.85" r=".35" fill="#17142e"/><circle cx="1.2" cy=".85" r=".35" fill="#17142e"/></g>';
+   snakePts[a]=bezierPts(p0,c1,c2,p1,22)}
+  map.innerHTML=s+'</svg>';const tk=pieceLayer(map.firstChild,ps.map(p=>p.color),2.3);const die=dieBox();
+  const restPt=(k,sq)=>{const others=pos.filter((p,j)=>j!==k&&p===sq).length,o=spread(others,others+1,2.5),b=C(sq);return [b[0]+o[0],b[1]+o[1]]};
+  function place(){const g={};pos.forEach((p,k)=>{(g[p]=g[p]||[]).push(k)});for(const p in g)g[p].forEach((k,j)=>{const b=C(+p),o=spread(j,g[p].length,2.5);tk.set(k,b[0]+o[0],b[1]+o[1])})}
+  function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]===0?'Start':'Square '+pos[k]})))}
+  function turn(){if(over)return;busy=false;roster2();const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],last),h('div',{class:'die-row'},die.el),b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · roll the die')}
+  function roll(){if(busy||over)return;busy=true;const who=cur,d=1+Math.floor(Math.random()*6);die.roll(d,()=>later(()=>go(who,d),250))}
+  function go(who,d){const from=pos[who];let to=from+d,steps=[];
+   if(to>100&&o.exact===false)to=100;
+   if(to>100){for(let i=from+1;i<=100;i++)steps.push(i);for(let i=99;i>=200-to;i--)steps.push(i);to=200-to}else for(let i=from+1;i<=to;i++)steps.push(i);
+   F.status.replaceChildren(whoSpan(ps[who]),' rolled ',h('strong',null,d));last=ps[who].name+' rolled '+d;
+   pos[who]=to;const stepMs=230;tk.hop(who,steps.map((sq,k)=>k===steps.length-1?restPt(who,sq):C(sq)),stepMs);steps.forEach((sq,k)=>later(()=>boing(k),stepMs*k));
+   later(()=>arrive(who),stepMs*steps.length+150)}
+  function arrive(who){const p=pos[who];
+   if(p===100){over=true;tk.cls(who,'cheer',true);sfx.win();confetti(110);roster2();F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached square 100!'));panel.replaceChildren(turnHead(ps[who],'Winner!'));setFocus(null);
+    later(()=>showResults(snakes,o,ps,pos.slice(),'',x=>x>=100?'Finished!':'Square '+x),2400);return}
+   if(SL_LADDERS[p]){const to=SL_LADDERS[p];pos[who]=to;whee(true);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' climbs a ladder to '+to+'!'));last=ps[who].name+' climbed to '+to;
+    const pts=ladderPts[p].slice(0,-1).concat([restPt(who,to)]);tk.glide(who,pts,1000,'climb');later(()=>{place();next()},1150);return}
+   if(SL_SNAKES[p]){const to=SL_SNAKES[p];pos[who]=to;whee(false);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'bad'},' slid down a snake to '+to+'!'));last=ps[who].name+' slid down to '+to;
+    const pts=snakePts[p].slice(0,-1).concat([restPt(who,to)]);tk.glide(who,pts,1300,'wiggle');later(()=>{place();next()},1450);return}
+   place();next()}
+  function next(){cur=(cur+1)%n;turn()}
+  return {render(r){r.append(F.root);place();turn()},onBack:confirmQuit,_debug:()=>({pos,cur,busy,over})}}};
+
+/* ---- Ludo ---- */
+const LUDO_COL=['#ff6b5e','#3cc47c','#ffc93c','#4f9dff'],LUDO_NAME=['Red','Green','Yellow','Blue'];
+const LUDO_TRACK=(()=>{const t=[];for(let x=0;x<=5;x++)t.push([x,6]);for(let y=5;y>=0;y--)t.push([6,y]);t.push([7,0]);for(let y=0;y<=5;y++)t.push([8,y]);for(let x=9;x<=14;x++)t.push([x,6]);t.push([14,7]);
+ for(let x=14;x>=9;x--)t.push([x,8]);for(let y=9;y<=14;y++)t.push([8,y]);t.push([7,14]);for(let y=14;y>=9;y--)t.push([6,y]);for(let x=5;x>=0;x--)t.push([x,8]);t.push([0,7]);return t})();
+const LUDO_SAFE=new Set([1,14,27,40,9,22,35,48]);
+const ART_LUDO='<svg viewBox="0 0 120 84"><rect x="24" y="4" width="76" height="76" rx="6" fill="#f6f1e7" stroke="#17142e" stroke-width="1.5"/><rect x="26" y="6" width="28" height="28" rx="4" fill="#ff6b5e"/><rect x="70" y="6" width="28" height="28" rx="4" fill="#3cc47c"/><rect x="70" y="50" width="28" height="28" rx="4" fill="#ffc93c"/><rect x="26" y="50" width="28" height="28" rx="4" fill="#4f9dff"/><path d="M62 34 54 42 62 50 70 42Z" fill="#17142e"/><g stroke="#17142e" stroke-width="1.2"><circle cx="40" cy="20" r="6" fill="#ff6b5e"/><circle cx="84" cy="64" r="6" fill="#ffc93c"/><circle cx="62" cy="16" r="5" fill="#3cc47c"/></g><circle cx="38" cy="19" r="1.3" fill="#fff"/><circle cx="42.5" cy="19" r="1.3" fill="#fff"/></svg>';
+const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
+ blurb:'Race your pieces around the board and home to the middle. Roll a 6 to get out, and knock rivals back to the start.',
+ rules:['Roll a 6 to bring a piece out. A 6, a capture or getting a piece home earns another roll.','Choose which piece to move with the arrows, then press OK.','Land on a rival to send them back. Squares with a star or a start are safe.','With 5 or more players, you play in color teams.'],
+ options:()=>[{key:'pieces',label:'Pieces each',values:[2,4],labels:['2 (quicker)','4 (classic)'],def:1}],
+ play(o){const ps=roster(),n=ps.length,K=o.pieces||4;const quads=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
+  const teams=quads.map(q=>({q,col:LUDO_COL[q],name:LUDO_NAME[q],members:[],next:0,tok:Array(K).fill(-1)}));ps.forEach((p,i)=>teams[i%teams.length].members.push(i));
+  let ti=0,phase='roll',dv=0,sixes=0,sel=0,movable=[],over=false,busy=false,last='';
+  const F=frame('Ludo',[['◀ ▶','Choose piece'],['OK','Roll / move'],['BACK','Menu']]);
+  const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
+  F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
+  const start=q=>q*13+1,abs=(q,r)=>(start(q)+r)%52;
+  const cell=([x,y])=>[x+.5,y+.5];
+  const homeCell=(q,k)=>q===0?[1+k,7]:q===1?[7,1+k]:q===2?[13-k,7]:[7,13-k];
+  const finishPt=q=>[[6.25,7.5],[7.5,6.25],[8.75,7.5],[7.5,8.75]][q];
+  const yardPt=(q,k)=>{const b=[[0,0],[9,0],[9,9],[0,9]][q];return [b[0]+[1.9,4.1,1.9,4.1][k],b[1]+[1.9,1.9,4.1,4.1][k]]};
+  const ptOf=(q,r,k)=>r<0?yardPt(q,k):r>=56?finishPt(q):r>50?cell(homeCell(q,r-51)):cell(LUDO_TRACK[abs(q,r)]);
+  /* board */
+  let s='<svg viewBox="-.3 -.3 15.6 15.6" preserveAspectRatio="xMidYMid meet"><rect x="-.2" y="-.2" width="15.4" height="15.4" rx=".5" fill="#17142e"/><rect width="15" height="15" rx=".3" fill="#f6f1e7"/>';
+  [[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],q)=>{s+='<rect x="'+x+'" y="'+y+'" width="6" height="6" rx=".4" fill="'+LUDO_COL[q]+'"/><rect x="'+(x+.8)+'" y="'+(y+.8)+'" width="4.4" height="4.4" rx=".6" fill="#fffaf0"/>';for(let k=0;k<4;k++){const p=yardPt(q,k);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r=".62" fill="none" stroke="'+LUDO_COL[q]+'" stroke-width=".14"/>'}});
+  LUDO_TRACK.forEach(([x,y],i)=>{const st=[1,14,27,40].indexOf(i);s+='<rect x="'+(x+.04)+'" y="'+(y+.04)+'" width=".92" height=".92" fill="'+(st>=0?LUDO_COL[st]:'#fff')+'" stroke="#c9bfe0" stroke-width=".05"/>';
+   if(LUDO_SAFE.has(i)&&st<0)s+='<path transform="translate('+(x+.5)+' '+(y+.5)+') scale(.36)" d="M0-1 .29-.4.95-.31.48.15.59.81 0 .5-.59.81-.48.15-.95-.31-.29-.4Z" fill="#b9a7e6"/>'});
+  for(let q=0;q<4;q++)for(let k=0;k<5;k++){const [x,y]=homeCell(q,k);s+='<rect x="'+(x+.04)+'" y="'+(y+.04)+'" width=".92" height=".92" fill="'+LUDO_COL[q]+'" opacity=".85"/>'}
+  s+='<path d="M6 6 7.5 7.5 6 9Z" fill="'+LUDO_COL[0]+'"/><path d="M6 6H9L7.5 7.5Z" fill="'+LUDO_COL[1]+'"/><path d="M9 6V9L7.5 7.5Z" fill="'+LUDO_COL[2]+'"/><path d="M6 9H9L7.5 7.5Z" fill="'+LUDO_COL[3]+'"/>';
+  map.innerHTML=s+'</svg>';
+  const pieces=[];teams.forEach((t,a)=>t.tok.forEach((r,k)=>pieces.push({a,k})));const pid=(a,k)=>a*K+k;
+  const tk=pieceLayer(map.firstChild,pieces.map(pc=>teams[pc.a].col),.36);
+  function place(){const g={};pieces.forEach(pc=>{const t=teams[pc.a],r=t.tok[pc.k],key=r<0?'y'+pc.a+'_'+pc.k:r>=56?'f'+pc.a:r>50?'h'+pc.a+'_'+r:'t'+abs(t.q,r);(g[key]=g[key]||[]).push(pc)});
+   for(const key in g)g[key].forEach((pc,j)=>{const t=teams[pc.a],b=ptOf(t.q,t.tok[pc.k],pc.k),o2=spread(j,g[key].length,.28);tk.set(pid(pc.a,pc.k),b[0]+o2[0],b[1]+o2[1])})}
+  const home=t=>t.tok.filter(r=>r>=56).length,player=()=>teams[ti].members[teams[ti].next];
+  function roster2(){plist(list,teams.map((t,a)=>({name:t.members.map(i=>ps[i].name).join(' & '),color:t.col,on:a===ti&&!over,value:home(t)+'/'+K+' home'})))}
+  const die=dieBox();
+  function canMove(t,k,d){const r=t.tok[k];if(r>=56)return false;if(r<0)return d===6;return r+d<=56}
+  function turn(){if(over)return;busy=false;phase='roll';movable=[];pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));roster2();const t=teams[ti],p=ps[player()];
+   const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(p,t.members.length>1?'Playing for '+t.name:'Playing '+t.name),h('div',{class:'die-row'},die.el),h('div',{class:'muted ludo-last'},last),b);setFocus(b);
+   F.status.replaceChildren(whoSpan(p),' · roll the die'+(sixes?' again':''))}
+  function roll(){if(busy||over||phase!=='roll')return;busy=true;dv=1+Math.floor(Math.random()*6);die.roll(dv,()=>later(afterRoll,200))}
+  function afterRoll(){const t=teams[ti],p=ps[player()];busy=false;
+   if(dv===6){sixes++;if(sixes===3){sixes=0;last=p.name+' rolled three 6s in a row, so the turn passes.';sfx.bad();F.status.replaceChildren(whoSpan(p),' rolled three 6s. Turn over!');later(endTurn,1100);busy=true;return}}
+   movable=t.tok.map((r,k)=>k).filter(k=>canMove(t,k,dv));
+   if(!movable.length){last=p.name+' rolled '+dv+' and couldn’t move.';F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · no moves');sfx.bad();busy=true;later(()=>{if(dv===6)turn();else endTurn()},1100);return}
+   phase='choose';sel=0;setFocus(null);showSel();
+   panel.replaceChildren(turnHead(p,'You rolled '+dv),h('div',{class:'die-row'},die.el),h('p',{class:'muted'},'◀ ▶ choose a piece, OK moves it.'));
+   F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · choose a piece')}
+  function showSel(){pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'can',pc.a===ti&&movable.includes(pc.k)&&phase==='choose'));if(phase==='choose')tk.cls(pid(ti,movable[sel]),'sel',true)}
+  function choose(){if(phase!=='choose'||busy)return;busy=true;phase='move';const t=teams[ti],k=movable[sel],r=t.tok[k],p=ps[player()];showSel();
+   const path=[];if(r<0)path.push(0);else for(let x=r+1;x<=r+dv;x++)path.push(x);const nr=path[path.length-1];t.tok[k]=nr;
+   const stepMs=200;tk.hop(pid(ti,k),path.map(x=>ptOf(t.q,x,k)),stepMs,.5);path.forEach((x,j)=>later(()=>boing(j),stepMs*j));
+   later(()=>{let bonus=dv===6,msg=p.name+' moved '+(r<0?'a piece out':dv+' squares')+'.';
+    if(nr<=50&&!LUDO_SAFE.has(abs(t.q,nr))){const a0=abs(t.q,nr);teams.forEach((o2,b)=>{if(b===ti)return;o2.tok.forEach((r2,k2)=>{if(r2>=0&&r2<=50&&abs(o2.q,r2)===a0){o2.tok[k2]=-1;bonus=true;msg=p.name+' knocked a '+o2.name+' piece back to start!';sfx.bad();
+      const id=pid(b,k2),at=tk.at(id),y=yardPt(o2.q,k2);tk.glide(id,[[(at[0]+y[0])/2,Math.min(at[1],y[1])-3],y],700,'spin')}})})}
+    if(nr>=56){bonus=true;msg=p.name+' got a piece home!';sfx.good();confetti(30)}
+    last=msg;F.status.replaceChildren(msg);
+    later(()=>{place();if(teams[ti].tok.every(x=>x>=56)){win();return}if(bonus){turn()}else endTurn()},nr>=56||msg.indexOf('knocked')>0?750:150)},stepMs*path.length+80)}
+  function endTurn(){sixes=0;const t=teams[ti];t.next=(t.next+1)%t.members.length;ti=(ti+1)%teams.length;turn()}
+  function win(){over=true;const t=teams[ti];sfx.win();confetti(120);roster2();F.status.replaceChildren(h('strong',{style:'color:'+t.col},t.members.map(i=>ps[i].name).join(' & ')),h('strong',{class:'good'},' got every piece home!'));panel.replaceChildren(turnHead(ps[player()],'Winner!'));setFocus(null);
+   const sc=ps.map((p,i)=>home(teams[i%teams.length]));later(()=>showResults(ludo,o,ps,sc,'',x=>x+' of '+K+' home'),2200)}
+  return {render(r){r.append(F.root);place();turn()},onBack:confirmQuit,
+   onKey(k){if(phase!=='choose'||busy)return false;if(k==='ok'){choose();return true}if(!/^(left|right|up|down)$/.test(k))return false;sel=(sel+(k==='left'||k==='up'?-1:1)+movable.length)%movable.length;sfx.move();showSel();return true},
+   _debug:()=>({teams,ti,phase,dv,movable,sel,busy,over,K,choose})}}};
+
+const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.5'.indexOf('__')===0?'dev':'1.5';
+const APP_VERSION='1.6'.indexOf('__')===0?'dev':'1.6';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
@@ -958,9 +1250,9 @@ function Home(focusId){let badge;return {refreshBadge(){if(badge)badge.hidden=!u
   const updBtn=btn(['Updates',badge],()=>go(Updates()),'btn ghost',focusId==='updates');
   const fsBtn=btn('Full screen',()=>{try{if(document.fullscreenElement)document.exitFullscreen();else{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},'btn ghost');
   root.append(h('div',{class:'stage home'},
-   h('div',{class:'home-head'},h('div',{class:'brand'},h('h1',null,'Pass the ',h('span',null,'Remote')),h('p',null,'Eight turn-based games for 2 to 10 players, one TV and one remote.')),
+   h('div',{class:'home-head'},h('div',{class:'brand'},h('h1',null,'Pass the ',h('span',null,'Remote')),h('p',null,'Eleven turn-based games for 2 to 10 players, one TV and one remote.')),
      h('div',{class:'row'},btn(['Players · ',h('strong',null,ps.length)],()=>go(Players()),'btn'),btn('Standings',()=>go(Standings()),'btn'),updBtn,soundBtn,IS_APP?null:fsBtn)),
-   h('div',{class:'chips',style:'justify-content:flex-start'},ps.map((p,k)=>h('div',{class:'chip',style:'--pc:'+p.color},h('span',{class:'dot'}),p.name,stars[p.i]?h('span',{class:'sc',style:'color:var(--focus)'},'★'+stars[p.i]):null))),
+   h('div',{class:'chips'+(ps.length>5?' many':''),style:'justify-content:flex-start'},ps.map((p,k)=>h('div',{class:'chip',style:'--pc:'+p.color},h('span',{class:'dot'}),p.name,stars[p.i]?h('span',{class:'sc',style:'color:var(--focus)'},'★'+stars[p.i]):null))),
    h('div',{class:'tiles'},tiles),
    legend([['◀ ▲ ▼ ▶','Move'],['OK','Select'],['BACK','Go back']])))},
   isHome:true,onBack(){}}}

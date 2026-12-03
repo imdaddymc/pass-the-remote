@@ -1,4 +1,10 @@
-**What's new in 1.5** (debug pass)
+**What's new in 1.6**: three new board games, made for kids
+- **Sprinkle Dash**: draw color cards and hop along a candy trail to Cupcake Summit. Cards flip over, pieces bounce from space to space, rainbow slides whizz you ahead and sticky caramel holds you for a turn. No reading needed.
+- **Snakes & Ladders**: a tumbling die, pieces that climb ladders and wiggle down snakes, and confetti for the winner.
+- **Ludo**: the classic race home for 2 to 4 colors. With 5 or more players you play in color teams.
+- The home screen now fits all eleven games.
+
+**1.5** (debug pass)
 - Fixed: if you left a game in the second before it ended, its final scores could pop up on the home screen.
 - Fixed: on TVs with a large system font size, text could run off the screen in the Android app.
 - Quiz Clash now has 147 questions and Word Rescue 80 puzzles. Questions, puzzles and Word Sprint words no longer repeat until you've played through them all.
