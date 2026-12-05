@@ -381,6 +381,12 @@ a.btn{text-decoration:none}
 .cc-land svg{height:2.8rem;width:2.8rem}
 .isle.bg.many .ccard{height:4.2rem;grid-template-columns:3.2rem minmax(0,1fr)}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
 .die-row{display:flex;justify-content:center;padding:.3rem 0}
+.ludo-rolls{display:flex;gap:.35rem;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.rchip{width:1.8rem;height:1.8rem;border-radius:.45rem;background:#fff;color:#17142e;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
+.rchip.six{background:#ffc24b;box-shadow:0 0 .5rem rgba(255,194,75,.8)}
+.ludo-bonus{background:#ffc24b;color:#17142e;border-radius:.6rem;padding:.3rem .6rem;font-weight:800;text-align:center;line-height:1.25;animation:bonusPop .5s cubic-bezier(.3,1.6,.5,1)}
+.ludo-bonus small{display:block;font-weight:700;font-size:.82rem}
+@keyframes bonusPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .die{width:3.8rem;height:3.8rem;box-sizing:border-box;background:#fffaf0;border-radius:.9rem;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:.6rem;gap:.2rem;box-shadow:0 .35rem 0 #c9bfe0,0 .6rem 1.2rem rgba(0,0,0,.35)}
 .die i.on{background:var(--dark-ink);border-radius:50%}
 .die.rolling{animation:tumble .15s linear infinite}
@@ -1326,7 +1332,10 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
  options:()=>[{key:'pieces',label:'Pieces each',values:[2,4],labels:['2 (quicker)','4 (classic)'],def:1}],
  play(o){const ps=roster(),n=ps.length,K=o.pieces||4;const quads=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
   const teams=quads.map(q=>({q,col:LUDO_COL[q],name:LUDO_NAME[q],members:[],next:0,tok:Array(K).fill(-1)}));ps.forEach((p,i)=>teams[i%teams.length].members.push(i));
-  let ti=0,phase='roll',dv=0,sixes=0,sel=0,movable=[],over=false,busy=false,last='';
+  let ti=0,phase='roll',dv=0,sixes=0,sel=0,movable=[],over=false,busy=false,last='',rolls=[],why='';
+  /* this turn's rolls, so everyone can see a run of 6s before the turn passes */
+  const rollRow=r=>r.length?h('div',{class:'ludo-rolls'},'This turn:',r.map(v=>h('span',{class:'rchip'+(v===6?' six':'')},String(v)))):null;
+  const bonusBox=()=>why?h('div',{class:'ludo-bonus'},'Bonus roll!',h('small',null,why)):null;
   const F=frame('Ludo',[['◀ ▶','Choose piece'],['OK','Roll / move'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
   F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
@@ -1361,28 +1370,33 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
   function canMove(t,k,d){const r=t.tok[k];if(r>=56)return false;if(r<0)return d===6;return r+d<=56}
   function turn(){if(over)return;busy=false;phase='roll';movable=[];pieces.forEach(pc=>{tk.cls(pid(pc.a,pc.k),'sel',false);tk.cls(pid(pc.a,pc.k),'can',false)});roster2();const t=teams[ti],p=ps[player()];
    const yb=[[0,0],[9,0],[9,9],[0,9]][t.q];yardHi.setAttribute('x',yb[0]);yardHi.setAttribute('y',yb[1]);yardHi.setAttribute('stroke',t.col);tgt.style.display='none';die.el.style.setProperty('--pc',t.col);
-   const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(p,t.members.length>1?'Playing for '+t.name:'Playing '+t.name),h('div',{class:'die-row'},die.el),h('div',{class:'muted ludo-last'},last),b);setFocus(b);
-   F.status.replaceChildren(whoSpan(p),' · roll the die'+(sixes?' again':''))}
+   const b=btn(why?'Roll again':'Roll the die',roll,'btn primary big',true);panel.replaceChildren(...[turnHead(p,t.members.length>1?'Playing for '+t.name:'Playing '+t.name),bonusBox(),h('div',{class:'die-row'},die.el),rollRow(rolls),why?null:h('div',{class:'muted ludo-last'},last),b].filter(Boolean));setFocus(b);
+   F.status.replaceChildren(whoSpan(p),why?h('strong',null,' gets a bonus roll! '+why):' · roll the die')}
   function roll(){if(busy||over||phase!=='roll')return;busy=true;dv=1+Math.floor(Math.random()*6);die.roll(dv,()=>later(afterRoll,200))}
-  function afterRoll(){const t=teams[ti],p=ps[player()];busy=false;
+  function afterRoll(){const t=teams[ti],p=ps[player()];busy=false;rolls.push(dv);why='';
    if(dv===6){sixes++;if(sixes===3){sixes=0;last=p.name+' rolled three 6s in a row, so the turn passes.';sfx.bad();F.status.replaceChildren(whoSpan(p),' rolled three 6s. Turn over!');later(endTurn,1100);busy=true;return}}
    movable=t.tok.map((r,k)=>k).filter(k=>canMove(t,k,dv));
-   if(!movable.length){last=p.name+' rolled '+dv+' and couldn’t move.';F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · no moves');sfx.bad();busy=true;later(()=>{if(dv===6)turn();else endTurn()},1100);return}
+   if(!movable.length){last=p.name+' rolled '+dv+' and couldn’t move.';F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · no moves');sfx.bad();busy=true;later(()=>{if(dv===6){why='You rolled a 6.';turn()}else endTurn()},1100);return}
    phase='choose';sel=0;setFocus(null);showSel();
-   panel.replaceChildren(turnHead(p,'You rolled '+dv),h('div',{class:'die-row'},die.el),h('p',{class:'muted'},'◀ ▶ choose a piece, OK moves it.'));
+   panel.replaceChildren(...[turnHead(p,'You rolled '+dv),h('div',{class:'die-row'},die.el),rollRow(rolls),h('p',{class:'muted'},'◀ ▶ choose a piece, OK moves it.')].filter(Boolean));
    F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,dv),' · choose a piece')}
   function showSel(){pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'sel',false));pieces.forEach(pc=>tk.cls(pid(pc.a,pc.k),'can',pc.a===ti&&movable.includes(pc.k)&&phase==='choose'));
    if(phase==='choose'){const t=teams[ti],k=movable[sel],r=t.tok[k],to=ptOf(t.q,r<0?0:r+dv,k);tk.cls(pid(ti,k),'sel',true);tgt.setAttribute('transform','translate('+to[0]+' '+to[1]+')');tgt.style.display=''}else tgt.style.display='none'}
   function choose(){if(phase!=='choose'||busy)return;busy=true;phase='move';const t=teams[ti],k=movable[sel],r=t.tok[k],p=ps[player()];showSel();
    const path=[];if(r<0)path.push(0);else for(let x=r+1;x<=r+dv;x++)path.push(x);const nr=path[path.length-1];t.tok[k]=nr;
    const stepMs=200;tk.hop(pid(ti,k),path.map(x=>ptOf(t.q,x,k)),stepMs,.5);path.forEach((x,j)=>later(()=>boing(j),stepMs*j));
-   later(()=>{let bonus=dv===6,msg=p.name+' moved '+(r<0?'a piece out':dv+' squares')+'.';
-    if(nr<=50&&!LUDO_SAFE.has(abs(t.q,nr))){const a0=abs(t.q,nr);teams.forEach((o2,b)=>{if(b===ti)return;o2.tok.forEach((r2,k2)=>{if(r2>=0&&r2<=50&&abs(o2.q,r2)===a0){o2.tok[k2]=-1;bonus=true;msg=p.name+' knocked a '+o2.name+' piece back to start!';sfx.bad();
+   later(()=>{let bonus=dv===6,why2=[],msg=p.name+' moved '+(r<0?'a piece out':dv+' squares')+'.';
+    if(nr<=50&&!LUDO_SAFE.has(abs(t.q,nr))){const a0=abs(t.q,nr);teams.forEach((o2,b)=>{if(b===ti)return;o2.tok.forEach((r2,k2)=>{if(r2>=0&&r2<=50&&abs(o2.q,r2)===a0){o2.tok[k2]=-1;bonus=true;if(!why2.length||why2[why2.length-1]!=='k')why2.push('k');msg=p.name+' knocked a '+o2.name+' piece back to start!';sfx.bad();
       const id=pid(b,k2),at=tk.at(id),y=yardPt(o2.q,k2);burst(at[0],at[1],o2.col,14,1.1);tk.glide(id,[[(at[0]+y[0])/2,Math.min(at[1],y[1])-3],y],700,'spin')}})})}
-    if(nr>=56){bonus=true;msg=p.name+' got a piece home!';sfx.good();const fp=finishPt(t.q);burst(fp[0],fp[1],'#ffc24b',18,1.6);tk.cls(pid(ti,k),'cheer',true);later(()=>tk.cls(pid(ti,k),'cheer',false),900);confetti(30)}
+    if(nr>=56){bonus=true;why2.push('h');msg=p.name+' got a piece home!';sfx.good();const fp=finishPt(t.q);burst(fp[0],fp[1],'#ffc24b',18,1.6);tk.cls(pid(ti,k),'cheer',true);later(()=>tk.cls(pid(ti,k),'cheer',false),900);confetti(30)}
     last=msg;F.status.replaceChildren(msg);
-    later(()=>{place();if(teams[ti].tok.every(x=>x>=56)){win();return}if(bonus){turn()}else endTurn()},nr>=56||msg.indexOf('knocked')>0?750:150)},stepMs*path.length+80)}
-  function endTurn(){sixes=0;const t=teams[ti];t.next=(t.next+1)%t.members.length;ti=(ti+1)%teams.length;turn()}
+    later(()=>{place();if(teams[ti].tok.every(x=>x>=56)){win();return}if(bonus){why=[dv===6?'You rolled a 6.':'',why2.includes('k')?'You knocked a piece back.':'',why2.includes('h')?'You got a piece home.':''].filter(Boolean).join(' ');turn()}else endTurn()},nr>=56||msg.indexOf('knocked')>0?750:150)},stepMs*path.length+80)}
+  function endTurn(){const r=rolls.slice(),p=ps[player()],pass=()=>{sixes=0;rolls=[];why='';const t=teams[ti];t.next=(t.next+1)%t.members.length;ti=(ti+1)%teams.length;turn()};
+   if(r.length<2||over){pass();return}
+   /* more than one roll this turn: hold the whole run on screen before the remote moves on */
+   busy=true;phase='roll';setFocus(null);tgt.style.display='none';pieces.forEach(pc=>{tk.cls(pid(pc.a,pc.k),'sel',false);tk.cls(pid(pc.a,pc.k),'can',false)});
+   panel.replaceChildren(...[turnHead(p,'Turn over'),h('div',{class:'die-row'},die.el),rollRow(r),h('div',{class:'muted ludo-last'},last)].filter(Boolean));
+   F.status.replaceChildren(whoSpan(p),' rolled ',h('strong',null,r.join(' · ')),' this turn');later(pass,2000)}
   function win(){over=true;const t=teams[ti];sfx.win();confetti(120);roster2();F.status.replaceChildren(h('strong',{style:'color:'+t.col},t.members.map(i=>ps[i].name).join(' & ')),h('strong',{class:'good'},' got every piece home!'));panel.replaceChildren(turnHead(ps[player()],'Winner!'));setFocus(null);
    const sc=ps.map((p,i)=>home(teams[i%teams.length]));later(()=>showResults(ludo,o,ps,sc,'',x=>x+' of '+K+' home'),2200)}
   return {render(r){r.append(F.root);place();turn()},onBack:confirmQuit,
@@ -1392,7 +1406,7 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.12'.indexOf('__')===0?'dev':'1.12';
+const APP_VERSION='1.13'.indexOf('__')===0?'dev':'1.13';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));

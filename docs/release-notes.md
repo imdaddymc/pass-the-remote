@@ -1,4 +1,8 @@
-**What's new in 1.12**: Sprinkle Dash winding road
+**What's new in 1.13**: Ludo bonus rolls made clear
+- When a player earns another roll, a "Bonus roll!" banner says why (a 6, a capture or a piece home), and the button reads "Roll again".
+- A "This turn" row shows every roll in the turn, with 6s highlighted. When a turn had more than one roll, the whole run stays on screen for a moment before the remote passes on.
+
+**1.12**: Sprinkle Dash winding road
 - The trail is now a curvy road: each row wiggles in gentle waves and loops round in smooth U-turns, and every space turns to follow the bends.
 
 **1.11**: fix
