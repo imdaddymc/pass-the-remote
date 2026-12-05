@@ -1,4 +1,7 @@
-**What's new in 1.11**: fix
+**What's new in 1.12**: Sprinkle Dash winding road
+- The trail is now a curvy road: each row wiggles in gentle waves and loops round in smooth U-turns, and every space turns to follow the bends.
+
+**1.11**: fix
 - Sprinkle Dash: the card-draw animation no longer replays when the next player's turn starts, so it doesn't look like a card was drawn for them. Each turn now starts with a fresh "Draw a card!" spot.
 
 **1.10**: Sprinkle Dash card pile
