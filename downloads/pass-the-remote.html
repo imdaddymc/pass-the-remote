@@ -381,6 +381,17 @@ a.btn{text-decoration:none}
 .cc-land svg{height:2.8rem;width:2.8rem}
 .isle.bg.many .ccard{height:4.2rem;grid-template-columns:3.2rem minmax(0,1fr)}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
 .die-row{display:flex;justify-content:center;padding:.3rem 0}
+.moment{position:fixed;inset:0;z-index:900;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:radial-gradient(circle at 50% 45%,var(--mc) 0%,rgba(20,10,40,.82) 68%);animation:momBg 1.6s ease forwards}
+@keyframes momBg{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.moment .m-art{width:min(46vh,62vw);animation:momPop 1.6s cubic-bezier(.3,1.5,.5,1) forwards}
+.moment .m-art svg{width:100%;height:auto;display:block;overflow:visible}
+@keyframes momPop{0%{transform:scale(.2) rotate(-25deg)}25%{transform:scale(1.12) rotate(5deg)}36%{transform:scale(1) rotate(0)}84%{transform:scale(1)}100%{transform:scale(1.35)}}
+.moment .m-t{font-family:var(--display);font-weight:800;font-size:clamp(2rem,6vw,5.2rem);color:#fff;text-shadow:0 .3rem 0 rgba(0,0,0,.35);animation:momText 1.6s ease forwards;text-align:center}
+.moment .m-s{font-size:clamp(1.1rem,2.6vw,2.1rem);color:#fff;font-weight:700;animation:momText 1.6s ease forwards}
+@keyframes momText{0%,14%{transform:translateY(2rem);opacity:0}30%,86%{transform:none;opacity:1}100%{opacity:1}}
+.m-arc{stroke-dasharray:320;stroke-dashoffset:320;animation:arcDraw .75s ease-out forwards}
+@keyframes arcDraw{to{stroke-dashoffset:0}}
+.moment.wobble .m-art{animation:momPop 1.6s cubic-bezier(.3,1.5,.5,1) forwards,jiggle .45s ease-in-out .5s 2}
 .ludo-rolls{display:flex;gap:.35rem;align-items:center;justify-content:center;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
 .rchip{width:1.8rem;height:1.8rem;border-radius:.45rem;background:#fff;color:#17142e;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
 .rchip.six{background:#ffc24b;box-shadow:0 0 .5rem rgba(255,194,75,.8)}
@@ -1064,14 +1075,17 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   /* the trail is a winding road: each row wiggles in gentle waves and the ends loop round in smooth U-turns.
      Spaces are spread evenly along it, and each one turns to follow the road. */
   const X0=9,X1=9+GX*(per-1),wob=x=>2.6*Math.sin((x-X0)/(X1-X0)*Math.PI*4);
-  const curve=[];for(let r=0;r<rows;r++){const y0=TOP+(rows-1-r)*GY,dir=r%2?-1:1;
-   for(let k=0;k<=240;k++){const x=dir>0?X0+(X1-X0)*k/240:X1-(X1-X0)*k/240;if(!(r&&k===0))curve.push([x,y0+wob(x)])}
+  const curve=[],rEnd=[];for(let r=0;r<rows;r++){const y0=TOP+(rows-1-r)*GY,dir=r%2?-1:1;
+   for(let k=0;k<=240;k++){const x=dir>0?X0+(X1-X0)*k/240:X1-(X1-X0)*k/240;if(!(r&&k===0))curve.push([x,y0+wob(x)])}rEnd[r]=curve.length-1;
    if(r<rows-1){const xe=dir>0?X1:X0,R=GY/2;for(let k=1;k<24;k++){const a=Math.PI*k/24;curve.push([xe+dir*R*1.15*Math.sin(a),y0-R+R*Math.cos(a)])}}}
   const cum=[0];for(let k=1;k<curve.length;k++)cum.push(cum[k-1]+Math.hypot(curve[k][0]-curve[k-1][0],curve[k][1]-curve[k-1][1]));
   const spots=[],angs=[];{let k=0;for(let i=0;i<L;i++){const s0=cum[cum.length-1]*i/(L-1);while(k<cum.length-2&&cum[k+1]<s0)k++;
    const a=curve[k],b=curve[k+1],f=(s0-cum[k])/((cum[k+1]-cum[k])||1);spots.push([+(a[0]+(b[0]-a[0])*f).toFixed(2),+(a[1]+(b[1]-a[1])*f).toFixed(2)]);
    let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<=-90)ang+=180;angs.push(Math.round(ang))}}
   const P=i=>{if(i>=L){const q=spots[L-1];return [q[0],q[1]-GY]}return spots[i].slice()};
+  /* the road climbs: each row of the trail is a step higher than the one before, up to Cupcake Summit */
+  const YB=TOP+(rows-1)*GY,STEP=2.4,rowOfY=y=>Math.max(0,Math.min(rows-1,Math.ceil((YB-y-5.5)/GY))),zOfRow=r=>1.2+r*STEP,zAt=y=>zOfRow(rowOfY(y));
+  const MOM=1600;
   /* special spaces */
   const used=new Set([0]);const take=f=>{let i=Math.max(2,Math.min(L-3,Math.round(L*f)));while(used.has(i)||used.has(i-1)||used.has(i+1))i++;used.add(i);return i};
   const land=LANDMARKS.map((m,k)=>Object.assign({i:take([.13,.36,.58,.8][k])},m));
@@ -1105,52 +1119,63 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
    else s+='<g transform="translate('+x.toFixed(1)+' '+ym.toFixed(1)+') rotate('+Math.round(rnd()*360)+')" opacity=".7"><rect x="-.9" y="-.25" width="1.8" height=".5" rx=".25" fill="'+c+'"/></g>'}}
   /* the wafer trail */
   let road='M'+curve[0].map(v=>v.toFixed(1)).join(' ');for(let k=2;k<curve.length;k+=2)road+='L'+curve[k].map(v=>v.toFixed(1)).join(' ');road+='L'+curve[curve.length-1].map(v=>v.toFixed(1)).join(' ')+'L'+P(L).join(' ');
-  s+='<path d="'+road+'" stroke="rgba(90,50,20,.35)" stroke-width="11" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 1)"/><path d="'+road+'" stroke="#a8692c" stroke-width="10.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#f2c98a" stroke-width="9.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+road+'" stroke="#d9a35e" stroke-width="9.4" fill="none" stroke-dasharray=".5 1.6"/>';
+  s+='<path d="'+road+'" stroke="rgba(70,20,70,.2)" stroke-width="12" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(1.5 3)"/>';
+  const seg=(a,b)=>{let d='M'+curve[a].map(v=>v.toFixed(1)).join(' ');for(let k=a+2;k<b;k+=2)d+='L'+curve[k].map(v=>v.toFixed(1)).join(' ');return d+'L'+curve[b].map(v=>v.toFixed(1)).join(' ')};
+  const roadD=[];for(let r=0;r<rows;r++)roadD.push(seg(r?rEnd[r-1]:0,rEnd[r])+(r===rows-1?'L'+P(L).join(' '):''));
+  const roadTop=d=>'<path d="'+d+'" stroke="#a8692c" stroke-width="10.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" stroke="#f2c98a" stroke-width="9.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="'+d+'" stroke="#d9a35e" stroke-width="9.4" fill="none" stroke-dasharray=".5 1.6"/>';
+  const rowS=Array(rows).fill(''),rowT=Array(rows).fill(''),rowL=Array(rows).fill(''),rowB=[...Array(rows)].map((x,r)=>[YB-r*GY,YB-r*GY]),grow=(r,y)=>{rowB[r][0]=Math.min(rowB[r][0],y);rowB[r][1]=Math.max(rowB[r][1],y)};
+  curve.forEach((q,k)=>{for(let r=0;r<rows;r++)if(k>=(r?rEnd[r-1]:0)&&k<=rEnd[r])grow(r,q[1])});let slideS='';
   const slideCurve=sl=>{const a=P(sl.a),b=P(sl.b),mx=(a[0]+b[0])/2,dx=mx<W/2?-1:1;return [a,[a[0]+dx*16,a[1]-4],[b[0]+dx*16,b[1]+4],b]};
   const banner=(x,y,dy,t,bg)=>{const w=t.length*1.45+3;return '<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+')"><g class="up"><g transform="translate(0 '+dy+')"><rect x="'+(-w/2).toFixed(2)+'" y="-1.9" width="'+w.toFixed(2)+'" height="3.6" rx="1.8" fill="'+(bg||'#17142e')+'" opacity=".88"/><text y=".95" font-size="2.5" font-weight="800" text-anchor="middle" fill="#fff">'+t+'</text></g></g></g>'};
   const labels=[],bills=[];let tops='';/* landmark pictures sit above the slides */
-  for(let i=0;i<L;i++){const [x,y]=P(i);
+  for(let i=0;i<L;i++){const [x,y]=P(i);const rr=rowOfY(y),keepS=s,keepT=tops,nl=labels.length;s='';tops='';grow(rr,y);try{
    if(i===0){s+='<g transform="translate('+x+' '+y+')"><rect x="-5.2" y="-4.2" width="10.4" height="9.4" rx="2.4" fill="rgba(0,0,0,.25)" transform="translate(0 .9)"/><g class="up"><rect x="-5.2" y="-4.6" width="10.4" height="9.4" rx="2.4" fill="#fffaf0" stroke="#17142e" stroke-width=".45"/>';
     for(let a2=0;a2<4;a2++)for(let b2=0;b2<2;b2++)s+='<rect x="'+(-4.4+a2*2.2)+'" y="'+(-3.8+b2*1.5)+'" width="1.1" height=".75" fill="#17142e" transform="translate('+((b2%2)*1.1)+' 0)"/>';
     s+='<text y="3.3" font-size="2.7" font-weight="800" text-anchor="middle" fill="#17142e">START</text></g></g>';continue}
    const k=kind[i];
    if(k&&k.indexOf('land')===0){const m=land[+k.slice(4)];
-    tops+='<g transform="translate('+x+' '+y+')"><circle r="6.4" fill="#fffaf0" opacity=".6"/><circle r="6.4" fill="none" stroke="'+m.c+'" stroke-width=".5" stroke-dasharray="1.2 1"/></g>';bills.push({x,y:y+2.4,w:12.5,svg:'<svg viewBox="-6.2 -6.2 12.4 12.4">'+m.g+'</svg>',tag:m.n,bg:'#17142e'});
+    tops+='<g transform="translate('+x+' '+y+')"><circle r="6.4" fill="#fffaf0" opacity=".6"/><circle r="6.4" fill="none" stroke="'+m.c+'" stroke-width=".5" stroke-dasharray="1.2 1"/></g>';bills.push({x,y:y+2.4,zy:y,w:12.5,svg:'<svg viewBox="-6.2 -6.2 12.4 12.4">'+m.g+'</svg>',tag:m.n,bg:'#17142e'});
     continue}
    const ci=col[i],c=CANDY[ci].c;
    s+='<g transform="translate('+x+' '+y+') rotate('+angs[i]+')"><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="'+mixHex(c,'#000000',.45)+'" transform="translate(0 .9)"/><rect x="-4.3" y="-4.3" width="8.6" height="8.6" rx="2.3" fill="url(#cg'+ci+')" stroke="'+mixHex(c,'#000000',.5)+'" stroke-width=".45"/><rect x="-3.3" y="-3.6" width="4.4" height="1.4" rx=".7" fill="#fff" opacity=".55"/><circle cx="2.4" cy="-2.7" r=".45" fill="#fff" opacity=".6"/>';
    for(let q=0;q<2;q++)s+='<rect x="'+(-2.6+rnd()*4.4).toFixed(2)+'" y="'+(-.6+rnd()*3).toFixed(2)+'" width="1.1" height=".38" rx=".19" fill="#fff" opacity=".55" transform="rotate('+Math.round(rnd()*180)+' '+x*0+' 0)"/>';
    s+='</g>';
    if(k&&k.indexOf('trap')===0){const tr=TRAPS[+k.slice(4)];s+='<g transform="translate('+x+' '+y+')"><g class="up"><g transform="scale(.88)">'+tr.g+'</g></g></g>';labels.push(banner(x,y,-6.8,tr.n,tr.bg))}
-   const si=slides.findIndex(sl=>sl.a===i);if(si>=0){s+='<g transform="translate('+x+' '+y+')"><g class="up">'+RAINBOW_TILE+'</g></g>';labels.push(banner(x,y,-6.8,SLIDE_NAMES[si],'#d6337a'))}}
+   const si=slides.findIndex(sl=>sl.a===i);if(si>=0){s+='<g transform="translate('+x+' '+y+')"><g class="up">'+RAINBOW_TILE+'</g></g>';labels.push(banner(x,y,-6.8,SLIDE_NAMES[si],'#d6337a'))}}finally{rowS[rr]+=s;rowT[rr]+=tops;rowL[rr]+=labels.splice(nl).join('');s=keepS;tops=keepT}}
   slides.forEach(sl=>{const [a,c1,c2,b]=slideCurve(sl),d='M'+a.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+b.join(' ');
-   s+='<path d="'+d+'" stroke="rgba(0,0,0,.25)" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(0 1)"/><path d="'+d+'" stroke="#fff" stroke-width="6.8" fill="none" stroke-linecap="round"/>';
-   ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{s+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.15" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
+   slideS+='<path d="'+d+'" stroke="rgba(0,0,0,.25)" stroke-width="7" fill="none" stroke-linecap="round" transform="translate(0 1)"/><path d="'+d+'" stroke="#fff" stroke-width="6.8" fill="none" stroke-linecap="round"/>';
+   ['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'].forEach((c,k)=>{slideS+='<path d="'+d+'" stroke="'+c+'" stroke-width="1.15" fill="none" transform="translate('+(k-2)*1.05+' 0)" stroke-linecap="round"/>'})});
   const [fx,fy]=P(L);
-  s+='<path d="M'+(fx-11)+' '+(fy+6)+'Q'+fx+' '+(fy-4)+' '+(fx+11)+' '+(fy+6)+'Z" fill="#fff3fa" stroke="#f3a6cf" stroke-width=".5"/>';
+  grow(rows-1,fy);rowS[rows-1]+='<path d="M'+(fx-11)+' '+(fy+6)+'Q'+fx+' '+(fy-4)+' '+(fx+11)+' '+(fy+6)+'Z" fill="#fff3fa" stroke="#f3a6cf" stroke-width=".5"/>';
   let s2='';
-  bills.push({x:fx,y:fy+3.4,w:13,svg:'<svg viewBox="-5.6 -9.4 11.2 15"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".45"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".4"/><path d="M-1.6-3.6Q0-4.6 1.4-3.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".7"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".35"/><circle cx="-.4" cy="-6.4" r=".35" fill="#fff" opacity=".8"/><path d="M0-7.2Q.6-8.6 1.6-8.8" stroke="#3c8a3c" stroke-width=".35" fill="none"/></svg>',tag:'Cupcake Summit',bg:'#c2185b'});
-  s+=tops+s2+'</g>'+labels.join('')+'</svg>';
+  bills.push({x:fx,y:fy+3.4,zy:fy,w:13,svg:'<svg viewBox="-5.6 -9.4 11.2 15"><path d="M-4.2 0H4.2L3 5.2H-3Z" fill="#ff9f43" stroke="#17142e" stroke-width=".45"/><path d="M-2 0V5.2M0 0V5.2M2 0V5.2" stroke="#c9741f" stroke-width=".4"/><circle cx="-2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="2.4" cy="-1" r="2.4" fill="#ff9ccc" stroke="#17142e" stroke-width=".4"/><circle cx="0" cy="-2.6" r="2.8" fill="#ffb3d9" stroke="#17142e" stroke-width=".4"/><path d="M-1.6-3.6Q0-4.6 1.4-3.4" stroke="#fff" stroke-width=".5" fill="none" opacity=".7"/><circle cx="0" cy="-6" r="1.3" fill="#ff3b4f" stroke="#17142e" stroke-width=".35"/><circle cx="-.4" cy="-6.4" r=".35" fill="#fff" opacity=".8"/><path d="M0-7.2Q.6-8.6 1.6-8.8" stroke="#3c8a3c" stroke-width=".35" fill="none"/></svg>',tag:'Cupcake Summit',bg:'#c2185b'});
+  s+='</g></svg>';
   /* ambient overlay: drifting clouds, twinkling sparkles, flowing slides, bubbling caramel, the glowing cupcake */
   let a='<svg class="amb" viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><clipPath id="cdClip2"><rect x="-3" y="-5" width="'+(W+6)+'" height="'+(H+8)+'" rx="5"/></clipPath></defs><g clip-path="url(#cdClip2)">';
   [[W*.3,1,1,38],[W*.72,-1.5,.8,46],[W*.52,8,.6,31]].forEach(([x,y,sc,d],k)=>{a+='<g class="amb-cloud" style="--d:'+d+'s;animation-delay:-'+(k*9)+'s"><g transform="translate('+x.toFixed(1)+' '+y+') scale('+sc+')" opacity=".9"><ellipse cx="0" cy="0" rx="6" ry="2.6" fill="#fff"/><circle cx="-2.4" cy="-1.4" r="2.4" fill="#fff"/><circle cx="1.4" cy="-2" r="3" fill="#fff"/><ellipse cx="0" cy="1" rx="5.6" ry="1" fill="#e9e0ff"/></g></g>'});
   for(let k=0;k<12;k++){const x=rnd()*W,y=rnd()<.5?-3.5+rnd()*5:TOP-GY*.5+Math.floor(rnd()*(rows-1))*GY+rnd()*2;a+='<path class="twinkle" style="animation-delay:-'+(rnd()*2.6).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+(x+1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x+.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.3).toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y+.25).toFixed(1)+' '+(x-1.3).toFixed(1)+' '+y.toFixed(1)+'Q'+(x-.25).toFixed(1)+' '+(y-.25).toFixed(1)+' '+x.toFixed(1)+' '+(y-1.3).toFixed(1)+'Z" fill="#fff"/>'}
-  slides.forEach(sl=>{const [p0,c1,c2,p1]=slideCurve(sl);a+='<path class="flow" d="M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ')+'" stroke="#fff" stroke-width=".9" stroke-dasharray=".1 3.5" stroke-linecap="round" fill="none"/>'});
-  traps.forEach((i,k)=>{if(trapOf[k]===1)return;const sour=trapOf[k]===2,[x,y]=P(i);[[-2,1,0],[1.4,2.2,.8],[3,-.4,1.5]].forEach(([dx,dy,dl])=>{a+='<circle class="bubble" style="animation-delay:-'+dl+'s" cx="'+(x+dx)+'" cy="'+(y+dy)+'" r=".6" fill="'+(sour?'#eaffb0':'#ffd9a0')+'" stroke="'+(sour?'#4d7a0a':'#8f4f12')+'" stroke-width=".2"/>'})});
+  slides.forEach(sl=>{const [p0,c1,c2,p1]=slideCurve(sl);slideS+='<path class="flow" d="M'+p0.join(' ')+'C'+c1.join(' ')+' '+c2.join(' ')+' '+p1.join(' ')+'" stroke="#fff" stroke-width=".9" stroke-dasharray=".1 3.5" stroke-linecap="round" fill="none"/>'});
+  traps.forEach((i,k)=>{if(trapOf[k]===1)return;const sour=trapOf[k]===2,[x,y]=P(i);[[-2,1,0],[1.4,2.2,.8],[3,-.4,1.5]].forEach(([dx,dy,dl])=>{rowS[rowOfY(y)]+='<circle class="bubble" style="animation-delay:-'+dl+'s" cx="'+(x+dx)+'" cy="'+(y+dy)+'" r=".6" fill="'+(sour?'#eaffb0':'#ffd9a0')+'" stroke="'+(sour?'#4d7a0a':'#8f4f12')+'" stroke-width=".2"/>'})});
   for(let k=0;k<6;k++){const an=k/6*Math.PI*2,x=fx+Math.cos(an)*8.5,y=fy-1+Math.sin(an)*6.5;a+='<path class="twinkle" style="animation-delay:-'+(k*.43).toFixed(2)+'s" d="M'+x.toFixed(1)+' '+(y-1.1).toFixed(1)+'L'+(x+.3).toFixed(1)+' '+(y-.3).toFixed(1)+' '+(x+1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x+.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+x.toFixed(1)+' '+(y+1.1).toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y+.3).toFixed(1)+' '+(x-1.1).toFixed(1)+' '+y.toFixed(1)+' '+(x-.3).toFixed(1)+' '+(y-.3).toFixed(1)+'Z" fill="#ffd84d"/>'}
-  [-1,1].forEach(sd=>{a+='<g transform="translate('+(fx+sd*7.2)+' '+(fy+2)+')"><path d="M0 0V-7" stroke="#7a4a1e" stroke-width=".45"/><path class="flag" d="M0-7L'+(sd*3.6)+' -6 0-5Z" fill="'+(sd<0?'#4fb3ff':'#ffd84d')+'" stroke="#17142e" stroke-width=".25"/></g>'});
+  [-1,1].forEach(sd=>{rowS[rows-1]+='<g transform="translate('+(fx+sd*7.2)+' '+(fy+2)+')"><path d="M0 0V-7" stroke="#7a4a1e" stroke-width=".45"/><path class="flag" d="M0-7L'+(sd*3.6)+' -6 0-5Z" fill="'+(sd<0?'#4fb3ff':'#ffd84d')+'" stroke="#17142e" stroke-width=".25"/></g>'});
   a+='</g></svg>';
   /* ---- the 3D board: the flat illustrated board is tilted away from the camera, with a wafer edge; pieces, landmarks and the
      cupcake stand up on it and keep facing the camera as the board turns. Pure CSS 3D, so it runs on TV hardware with no library. */
   map.classList.add('d3');
-  const spin=h('div',{class:'cd-spin'});spin.innerHTML=s+a;['f','b','l','r'].forEach(c=>spin.append(h('div',{class:'cd-edge '+c})));map.append(spin);
+  let rowsH='';for(let r=0;r<rows;r++){const y0=Math.max(-5,rowB[r][0]-11),y1=Math.min(H+3,rowB[r][1]+7),bh=y1-y0,z=zOfRow(r),depth=r?STEP:1.2;
+   const at=z2=>'<svg class="cd-row" data-z="'+z2.toFixed(2)+'" viewBox="-3 '+y0.toFixed(2)+' '+(W+6)+' '+bh.toFixed(2)+'" preserveAspectRatio="none" style="inset:auto;left:0;width:100%;top:'+((y0+5)/(H+8)*100).toFixed(3)+'%;height:'+(bh/(H+8)*100).toFixed(3)+'%">';
+   for(let w=3;w>=1;w--)rowsH+=at(z-depth*w/3)+'<path d="'+roadD[r]+'" stroke="'+(w>1?'#7a4518':'#93582a')+'" stroke-width="10.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+   rowsH+=at(z)+roadTop(roadD[r])+rowS[r]+rowT[r]+rowL[r]+'</svg>'}
+  const slZ=Math.max(...slides.map(sl=>zOfRow(rowOfY(P(sl.b)[1]))))+.4;
+  rowsH+='<svg class="cd-row" data-z="'+slZ.toFixed(2)+'" viewBox="'+VB+'" preserveAspectRatio="xMidYMid meet">'+slideS+'</svg>';
+  const spin=h('div',{class:'cd-spin'});spin.innerHTML=s+a+rowsH;['f','b','l','r'].forEach(c=>spin.append(h('div',{class:'cd-edge '+c})));map.append(spin);
   const VX=-3,VY=-5,VW=W+6,VH=H+8,TILT=46;let kk=1,rot=0;const AR=VW/VH;
   const layer=h('div',{class:'t3l'});spin.append(layer);
-  const px=(x,y,z)=>'translate3d('+((x-VX)*kk).toFixed(1)+'px,'+((y-VY)*kk).toFixed(1)+'px,'+((z||0)*kk).toFixed(1)+'px)';
+  const px=(x,y,z,zy)=>'translate3d('+((x-VX)*kk).toFixed(1)+'px,'+((y-VY)*kk).toFixed(1)+'px,'+(((z||0)+zAt(zy!=null?zy:y))*kk).toFixed(1)+'px)';
   /* a thing standing on the board: anchored at its base point, always turned to face the camera */
-  function stander(x,y,wUnits,content,cls){const el=h('div',{class:'t3 '+(cls||'')}),sh=h('div',{class:'t3-sh'}),st=h('div',{class:'t3-st'});st.innerHTML=content;el.append(sh,st);layer.append(el);
-   const o={el,st,sh,x,y,w:wUnits,lay(){const w=o.w*kk,sw=(/t3-tag/.test(content)?Math.max(o.w,30):o.w)*kk;st.style.width=sw+'px';st.style.left=(-sw/2)+'px';st.style.setProperty('--iw',w+'px');st.style.bottom='0';sh.style.width=(w*.7)+'px';sh.style.height=(w*.32)+'px';sh.style.left=(-w*.35)+'px';sh.style.top=(-w*.16)+'px';st.style.fontSize=(2.3*kk)+'px';el.style.transform=px(o.x,o.y)}};return o}
-  const props=bills.map(b=>stander(b.x,b.y,b.w,'<div class="t3-tag" style="background:'+b.bg+'">'+b.tag+'</div>'+b.svg));
+  function stander(x,y,wUnits,content,cls,zy){const el=h('div',{class:'t3 '+(cls||'')}),sh=h('div',{class:'t3-sh'}),st=h('div',{class:'t3-st'});st.innerHTML=content;el.append(sh,st);layer.append(el);
+   const o={el,st,sh,x,y,zy,w:wUnits,lay(){const w=o.w*kk,sw=(/t3-tag/.test(content)?Math.max(o.w,30):o.w)*kk;st.style.width=sw+'px';st.style.left=(-sw/2)+'px';st.style.setProperty('--iw',w+'px');st.style.bottom='0';sh.style.width=(w*.7)+'px';sh.style.height=(w*.32)+'px';sh.style.left=(-w*.35)+'px';sh.style.top=(-w*.16)+'px';st.style.fontSize=(2.3*kk)+'px';el.style.transform=px(o.x,o.y,0,o.zy)}};return o}
+  const props=bills.map(b=>stander(b.x,b.y,b.w,'<div class="t3-tag" style="background:'+b.bg+'">'+b.tag+'</div>'+b.svg,'',b.zy));
   /* the players' pieces, with the same moves as the flat boards (hop, glide, cheer) but hopping up off the board */
   const tk=(function(colors,r){const at=[];const els=colors.map((c,i)=>{const s0=stander(0,0,r*4.3,'<svg class="tok-in" viewBox="'+(-1.6*r)+' '+(-2.15*r)+' '+(3.2*r)+' '+(3.2*r)+'">'+buddy(c,r)+'</svg>','tok');at[i]=[0,0];return s0});
    const stop=i=>{try{els[i].el.getAnimations().forEach(a=>a.cancel())}catch(e){}};
@@ -1166,13 +1191,13 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
   function fit(){const R=map.getBoundingClientRect(),cw=R.width,ch=R.height;if(!cw||!ch)return;
    const w0=Math.min(cw,ch*AR),h0=w0/AR,kOld=kk;kk=w0/VW;spin.style.width=w0+'px';spin.style.height=h0+'px';spin.style.setProperty('--th',(3.2*kk)+'px');
    const P=Math.max(cw,ch)*2.2;map.style.perspective=P+'px';
-   const T=TILT*Math.PI/180,Z=rot*Math.PI/180,lift=15*kk,cs=Math.cos(Z),sn=Math.sin(Z);
+   const T=TILT*Math.PI/180,Z=rot*Math.PI/180,lift=(15+zOfRow(rows-1))*kk,cs=Math.cos(Z),sn=Math.sin(Z);
    const box=(sc,dy)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>[0,lift].forEach(zl=>{const x=a*w0/2,y=b*h0/2,xr=(x*cs-y*sn)*sc,yr=(x*sn+y*cs)*sc,zz=zl*sc;
      const y2=yr*Math.cos(T)-zz*Math.sin(T),z2=yr*Math.sin(T)+zz*Math.cos(T),f=P/(P-z2),X=xr*f,Y=(y2+dy)*f;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}));return [x0,x1,y0,y1]};
    let lo=.2,hi=1.6,sc=1,dy=0;for(let it=0;it<22;it++){const m=(lo+hi)/2,b=box(m,0),d=-(b[2]+b[3])/2/(1+0),b2=box(m,d);if(b2[1]-b2[0]<=cw*.98&&b2[3]-b2[2]<=ch*.98){lo=m;sc=m;dy=d}else hi=m}
    spin.style.transform='translateY('+dy.toFixed(1)+'px) rotateX('+TILT+'deg) scale('+sc.toFixed(3)+') rotateZ('+rot+'deg)';
    spin.style.setProperty('--up',(-rot)+'deg');spin.style.setProperty('--untilt',(-TILT)+'deg');
-   if(kk!==kOld||!fit.done){fit.done=1;props.forEach(o=>o.lay());tk.all.forEach((o,i)=>{o.lay();tk.set(i,o.x,o.y)})}}
+   if(kk!==kOld||!fit.done){fit.done=1;spin.querySelectorAll('.cd-row').forEach(e=>e.style.transform='translateZ('+(+e.dataset.z*kk).toFixed(1)+'px)');props.forEach(o=>o.lay());tk.all.forEach((o,i)=>{o.lay();tk.set(i,o.x,o.y)})}}
   function turnBoard(d){rot+=d*90;sfx.move();fit()}
   F.chips.append(h('button',{class:'btn turnb',type:'button',tabindex:'-1',onclick:()=>turnBoard(1)},'⟳ Turn the board'));
   function place(){const groups={};pos.forEach((p,k)=>{(groups[p]=groups[p]||[]).push(k)});for(const p in groups)groups[p].forEach((k,j)=>{const b=P(+p),o=spread(j,groups[p].length,2.6);tk.set(k,b[0]+o[0],b[1]+o[1])})}
@@ -1211,16 +1236,25 @@ const candy={id:'candy',name:'Sprinkle Dash',meta:'2–10 players',art:ART_CANDY
    if(treat&&steps.length>6){/* treat cards fly straight there in one big arc */pos[who]=to;const end=restPt(who,to),a=tk.at(who);tk.glide(who,[[(a[0]+end[0])/2,(a[1]+end[1])/2,16],end],900);whee(to>from);later(()=>arrive(who),1000);return}
    pos[who]=to;const pts=steps.map((i,k)=>k===steps.length-1?restPt(who,i):P(i));tk.hop(who,pts,stepMs);steps.forEach((i,k)=>later(()=>boing(k),stepMs*k));
    later(()=>arrive(who),stepMs*steps.length+120)}
+  /* the big moments: a full-screen burst when a piece hits a rainbow slide, a landmark or a trap */
+  function moment(kind2,o2){const RB=['#ff5d73','#ff9f43','#ffd84d','#5fdc8b','#4fb3ff'];let art,title,sub,mc,cls='moment';
+   if(kind2==='slide'){mc='rgba(255,122,198,.75)';title=o2+'!';sub='Wheee! Zoom ahead!';
+    art='<svg viewBox="-60 -50 120 62">'+RB.map((c,k)=>'<path class="m-arc" style="animation-delay:'+(k*.08).toFixed(2)+'s" d="M'+(-52+k*6)+' 8A'+(52-k*6)+' '+(48-k*6)+' 0 0 1 '+(52-k*6)+' 8" stroke="'+c+'" stroke-width="6.2" fill="none" stroke-linecap="round"/>').join('')
+     +'<g fill="#fff"><ellipse cx="-46" cy="8" rx="12" ry="5.5"/><circle cx="-50" cy="4" r="5"/><circle cx="-42" cy="3" r="6"/><ellipse cx="46" cy="8" rx="12" ry="5.5"/><circle cx="42" cy="3" r="6"/><circle cx="50" cy="4" r="5"/></g></svg>';confetti(60)}
+   else if(kind2==='land'){mc=mixHex(o2.c,'#000000',.1)+'cc';title=o2.n;sub='A treat card brought you here!';art='<svg viewBox="-6.4 -6.4 12.8 12.8">'+o2.g+'</svg>';confetti(40)}
+   else{mc=o2.bg+'cc';title=o2.n+'!';sub=o2.back?'Whoosh! Back '+o2.back+' spaces.':'Stuck for a turn!';art='<svg viewBox="-6 -6 12 12">'+o2.g+'</svg>';cls+=' wobble'}
+   const el=h('div',{class:cls,style:'--mc:'+mc},h('div',{class:'m-art',html:art}),h('div',{class:'m-t'},title),h('div',{class:'m-s'},sub));document.body.append(el);setTimeout(()=>el.remove(),MOM+50)}
   function arrive(who){roster2();const p=pos[who];
    if(p>=L){over=true;busy=true;mark();tk.cls(who,'cheer',true);sfx.win();confetti(110);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'good'},' reached Cupcake Summit!'));card.classList.remove('flip');panel.replaceChildren(turnHead(ps[who],'Winner!'),card);setFocus(null);
     later(()=>showResults(candy,o,ps,pos.slice(),'',s2=>s2>=L?'Summit!':(L-s2)+' to go'),2400);return}
+   if(kind[p]&&kind[p].indexOf('land')===0){const m=land[+kind[p].slice(4)];moment('land',m);sfx.good();later(()=>{place();next()},MOM);return}
    const sl=slides.find(x=>x.a===p);
-   if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found the '+SLIDE_NAMES[slides.indexOf(sl)]+'! Wheee!'));whee(true);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
-    tk.glide(who,bezierPts(a,c1,c2,end,18),1100,'spin');later(()=>{place();next()},1250);return}
+   if(sl){F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,' found the '+SLIDE_NAMES[slides.indexOf(sl)]+'! Wheee!'));whee(true);moment('slide',SLIDE_NAMES[slides.indexOf(sl)]);pos[who]=sl.b;const [a,c1,c2]=slideCurve(sl),end=restPt(who,sl.b);
+    later(()=>{tk.glide(who,bezierPts(a,c1,c2,end,18),1100,'spin');later(()=>{place();next()},1250)},MOM);return}
    const tr=kind[p]&&kind[p].indexOf('trap')===0?TRAPS[+kind[p].slice(4)]:null;
-   if(tr&&tr.back){sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));const to=Math.max(1,p-tr.back),pts=[];for(let i=p-1;i>=to;i--)pts.push(i===to?restPt(who,i):P(i));
-    pos[who]=to;later(()=>{tk.glide(who,pts,700,'wiggle');later(()=>{roster2();place();next()},850)},500);return}
-   if(tr){stuck[who]=tr;tk.cls(who,'stuck',true);sfx.bad();F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));later(()=>{place();next()},900);return}
+   if(tr&&tr.back){sfx.bad();moment('trap',tr);F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));const to=Math.max(1,p-tr.back),pts=[];for(let i=p-1;i>=to;i--)pts.push(i===to?restPt(who,i):P(i));
+    pos[who]=to;later(()=>{tk.glide(who,pts,700,'wiggle');later(()=>{roster2();place();next()},850)},MOM);return}
+   if(tr){stuck[who]=tr;tk.cls(who,'stuck',true);sfx.bad();moment('trap',tr);F.status.replaceChildren(whoSpan(ps[who]),h('strong',null,tr.land));later(()=>{place();next()},MOM);return}
    place();next()}
   function next(){cur=(cur+1)%n;turn()}
   return {render(r){r.append(F.root);place();cardFace(null);pile();turn();fit()},onBack:confirmQuit,
@@ -1406,7 +1440,7 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.13'.indexOf('__')===0?'dev':'1.13';
+const APP_VERSION='1.14'.indexOf('__')===0?'dev':'1.14';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));

@@ -1,4 +1,8 @@
-**What's new in 1.13**: Ludo bonus rolls made clear
+**What's new in 1.14**: Sprinkle Dash climbs
+- The road now climbs: every row of the trail is a raised wafer step, higher than the one before, all the way up to Cupcake Summit. Pieces and landmarks ride up with it.
+- Big moments: landing on a rainbow slide, reaching a landmark with a treat card, or falling into a trap fills the screen with its own animation (a rainbow, the landmark, or the trap wobbling) before play carries on.
+
+**1.13**: Ludo bonus rolls made clear
 - When a player earns another roll, a "Bonus roll!" banner says why (a 6, a capture or a piece home), and the button reads "Roll again".
 - A "This turn" row shows every roll in the turn, with 6s highlighted. When a turn had more than one roll, the whole run stays on screen for a moment before the remote passes on.
 
