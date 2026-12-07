@@ -378,6 +378,7 @@ a.btn{text-decoration:none}
 .cc-name{font-family:var(--display);font-weight:800;font-size:1.3rem}
 .cc-land svg{height:2.8rem;width:2.8rem}
 .isle.bg.many .ccard{height:4.2rem;grid-template-columns:3.2rem minmax(0,1fr)}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
+.upd-tip{background:#ffc24b;color:#17142e;border-radius:.6rem;padding:.5rem .8rem;font-weight:700;line-height:1.35}
 .die-row{display:flex;justify-content:center;padding:.3rem 0}
 .moment{position:fixed;inset:0;z-index:900;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:radial-gradient(circle at 50% 45%,var(--mc) 0%,rgba(20,10,40,.82) 68%);animation:momBg 1.6s ease forwards}
 @keyframes momBg{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
@@ -1462,6 +1463,7 @@ function linkBtn(label,url){const a=h('a',{class:'f btn primary',href:url,target
 function promptUpdate(){const L=upd.latest;
  openModal(m=>m.append(h('div',{class:'eyebrow'},'Update available'),h('h2',null,'Version '+vlabel(L.tag)+' is ready'),
   h('p',{class:'muted'},'You have version '+APP_VERSION+'. Players, names and stars are kept when you update.'),notesEl(L),
+  IS_APP?h('p',{class:'upd-tip'},'Heads up: on the Android screen that opens next, Cancel is selected first. Press ◀ to pick Update, then OK. When it finishes the app closes; open Pass the Remote again to play.'):null,
   h('div',{class:'row'},btn('Update now',startUpdate,'btn primary',true),btn('Not now',()=>closeModal(),'btn'))))}
 function startUpdate(){const L=upd.latest;if(!L)return;
  if(IS_APP&&L.apk){let poll=0;const bar=h('i',{style:'width:0%'}),msg=h('p',{class:'muted'},'Starting the download…'),title=h('h2',null,'Downloading the update');
@@ -1471,7 +1473,7 @@ function startUpdate(){const L=upd.latest;if(!L)return;
   poll=setInterval(()=>{let s='';try{s=String(window.PTRNative.getStatus())}catch(e){}
    if(s.indexOf('download:')===0){const p=parseInt(s.slice(9),10)||0;bar.style.width=p+'%';msg.textContent=p+'% downloaded'}
    else if(s==='installing'){bar.style.width='100%';title.textContent='Installing';msg.textContent='Getting the update ready…'}
-   else if(s==='confirm'){bar.style.width='100%';title.textContent='Almost done';msg.textContent='Choose Update (or Install) on the screen that opens. The first time, Android may ask you to allow Pass the Remote to install apps: turn that on, then press Back.'}
+   else if(s==='confirm'){bar.style.width='100%';title.textContent='Almost done';msg.textContent='On the screen that opens, press ◀ to pick Update, then OK (Cancel is selected first). The app then closes: open it again to play. The first time, Android may ask you to allow Pass the Remote to install apps: turn that on, then press Back.'}
    else if(s==='done'){title.textContent='Updated';msg.textContent='The app will restart on the new version.';clearInterval(poll)}
    else if(s.indexOf('error:')===0){clearInterval(poll);title.textContent='The update didn’t finish';msg.textContent=s.slice(6)+' You can try again from Updates.'}},400);
   return}
