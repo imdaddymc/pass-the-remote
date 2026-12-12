@@ -1,4 +1,8 @@
-**What's new in 1.14**: Sprinkle Dash climbs
+**What's new in 1.15**
+- **Snakes & Ladders**: you win as soon as you reach or pass square 100. No exact roll needed, so the "Finishing" option is gone.
+- **Updates on the TV**: the update box now warns that Android's install screen starts on Cancel (press ◀ then OK), and that the app closes when the update is done, so just open it again.
+
+**1.14**: Sprinkle Dash climbs
 - The road now climbs: every row of the trail is a raised wafer step, higher than the one before, all the way up to Cupcake Summit. Pieces and landmarks ride up with it.
 - Big moments: landing on a rainbow slide, reaching a landmark with a treat card, or falling into a trap fills the screen with its own animation (a rainbow, the landmark, or the trap wobbling) before play carries on.
 

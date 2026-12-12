@@ -380,6 +380,7 @@ a.btn{text-decoration:none}
 .cc-name{font-family:var(--display);font-weight:800;font-size:1.3rem}
 .cc-land svg{height:2.8rem;width:2.8rem}
 .isle.bg.many .ccard{height:4.2rem;grid-template-columns:3.2rem minmax(0,1fr)}.isle.bg.many .cc-front{flex-direction:row;gap:.8rem}.isle.bg.many .cc-blobs .blob{width:2rem;height:2rem;border-radius:.7rem}.isle.bg.many .cc-land svg{height:2.2rem;width:2.2rem}.isle.bg.many .cc-name{font-size:1.05rem}
+.upd-tip{background:#ffc24b;color:#17142e;border-radius:.6rem;padding:.5rem .8rem;font-weight:700;line-height:1.35}
 .die-row{display:flex;justify-content:center;padding:.3rem 0}
 .moment{position:fixed;inset:0;z-index:900;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:radial-gradient(circle at 50% 45%,var(--mc) 0%,rgba(20,10,40,.82) 68%);animation:momBg 1.6s ease forwards}
 @keyframes momBg{0%{opacity:0}12%{opacity:1}82%{opacity:1}100%{opacity:0}}
@@ -1267,8 +1268,8 @@ const SL_LADDERS={4:25,13:46,33:49,42:63,50:69,62:81,74:92},SL_SNAKES={27:5,40:3
 const SNAKE_COL=['#5fdc8b','#ff7ac6','#ff9f43','#b48cff','#4fb3ff','#ffd84d','#2ed1c4','#ff6b5e','#c6e95b'];
 const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_SNAKES,
  blurb:'Roll the die and race to square 100. Climb the ladders, but slither back down if you land on a snake!',
- rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins.'],
- options:()=>[{key:'exact',label:'Finishing',values:[true,false],labels:['Exact roll (bounce back)','Any roll gets you there'],def:0}],
+ rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins. You don’t need an exact roll: going past 100 counts.'],
+ options:()=>[],
  play(o){const ps=roster(),n=ps.length,pos=ps.map(()=>0);let cur=0,busy=false,over=false,last='';
   const F=frame('Snakes & Ladders',[['OK','Roll'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
@@ -1338,7 +1339,7 @@ const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_
   function turn(){if(over)return;busy=false;roster2();const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],last),h('div',{class:'die-row'},die.el),b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · roll the die')}
   function roll(){if(busy||over)return;busy=true;const who=cur,d=1+Math.floor(Math.random()*6);die.roll(d,()=>later(()=>go(who,d),250))}
   function go(who,d){const from=pos[who];let to=from+d,steps=[];
-   if(to>100&&o.exact===false)to=100;
+   if(to>100)to=100;/* reaching or passing 100 wins: no exact roll needed */
    if(to>100){for(let i=from+1;i<=100;i++)steps.push(i);for(let i=99;i>=200-to;i--)steps.push(i);to=200-to}else for(let i=from+1;i<=to;i++)steps.push(i);
    F.status.replaceChildren(whoSpan(ps[who]),' rolled ',h('strong',null,d));last=ps[who].name+' rolled '+d;
    pos[who]=to;const stepMs=230;tk.hop(who,steps.map((sq,k)=>k===steps.length-1?restPt(who,sq):C(sq)),stepMs);steps.forEach((sq,k)=>later(()=>boing(k),stepMs*k));
@@ -1440,7 +1441,7 @@ const ludo={id:'ludo',name:'Ludo',meta:'2–10 players',art:ART_LUDO,
 const GAMES=[quiz,sprint,pairs,rescue,stack,three,boxes,isle,candy,snakes,ludo];
 
 /* ================= UPDATES ================= */
-const APP_VERSION='1.14'.indexOf('__')===0?'dev':'1.14';
+const APP_VERSION='1.15'.indexOf('__')===0?'dev':'1.15';
 const REPO='imdaddymc/pass-the-remote',RELEASES_PAGE='https://github.com/'+REPO+'/releases/latest',DAY=864e5;
 const IS_APP=!!window.PTRNative;
 let upd=Object.assign({auto:true,last:0,latest:null,err:''},store.get('upd',{}));
@@ -1464,6 +1465,7 @@ function linkBtn(label,url){const a=h('a',{class:'f btn primary',href:url,target
 function promptUpdate(){const L=upd.latest;
  openModal(m=>m.append(h('div',{class:'eyebrow'},'Update available'),h('h2',null,'Version '+vlabel(L.tag)+' is ready'),
   h('p',{class:'muted'},'You have version '+APP_VERSION+'. Players, names and stars are kept when you update.'),notesEl(L),
+  IS_APP?h('p',{class:'upd-tip'},'Heads up: on the Android screen that opens next, Cancel is selected first. Press ◀ to pick Update, then OK. When it finishes the app closes; open Pass the Remote again to play.'):null,
   h('div',{class:'row'},btn('Update now',startUpdate,'btn primary',true),btn('Not now',()=>closeModal(),'btn'))))}
 function startUpdate(){const L=upd.latest;if(!L)return;
  if(IS_APP&&L.apk){let poll=0;const bar=h('i',{style:'width:0%'}),msg=h('p',{class:'muted'},'Starting the download…'),title=h('h2',null,'Downloading the update');
@@ -1473,7 +1475,7 @@ function startUpdate(){const L=upd.latest;if(!L)return;
   poll=setInterval(()=>{let s='';try{s=String(window.PTRNative.getStatus())}catch(e){}
    if(s.indexOf('download:')===0){const p=parseInt(s.slice(9),10)||0;bar.style.width=p+'%';msg.textContent=p+'% downloaded'}
    else if(s==='installing'){bar.style.width='100%';title.textContent='Installing';msg.textContent='Getting the update ready…'}
-   else if(s==='confirm'){bar.style.width='100%';title.textContent='Almost done';msg.textContent='Choose Update (or Install) on the screen that opens. The first time, Android may ask you to allow Pass the Remote to install apps: turn that on, then press Back.'}
+   else if(s==='confirm'){bar.style.width='100%';title.textContent='Almost done';msg.textContent='On the screen that opens, press ◀ to pick Update, then OK (Cancel is selected first). The app then closes: open it again to play. The first time, Android may ask you to allow Pass the Remote to install apps: turn that on, then press Back.'}
    else if(s==='done'){title.textContent='Updated';msg.textContent='The app will restart on the new version.';clearInterval(poll)}
    else if(s.indexOf('error:')===0){clearInterval(poll);title.textContent='The update didn’t finish';msg.textContent=s.slice(6)+' You can try again from Updates.'}},400);
   return}

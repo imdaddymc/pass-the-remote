@@ -1266,8 +1266,8 @@ const SL_LADDERS={4:25,13:46,33:49,42:63,50:69,62:81,74:92},SL_SNAKES={27:5,40:3
 const SNAKE_COL=['#5fdc8b','#ff7ac6','#ff9f43','#b48cff','#4fb3ff','#ffd84d','#2ed1c4','#ff6b5e','#c6e95b'];
 const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_SNAKES,
  blurb:'Roll the die and race to square 100. Climb the ladders, but slither back down if you land on a snake!',
- rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins.'],
- options:()=>[{key:'exact',label:'Finishing',values:[true,false],labels:['Exact roll (bounce back)','Any roll gets you there'],def:0}],
+ rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins. You don’t need an exact roll: going past 100 counts.'],
+ options:()=>[],
  play(o){const ps=roster(),n=ps.length,pos=ps.map(()=>0);let cur=0,busy=false,over=false,last='';
   const F=frame('Snakes & Ladders',[['OK','Roll'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
@@ -1337,7 +1337,7 @@ const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_
   function turn(){if(over)return;busy=false;roster2();const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],last),h('div',{class:'die-row'},die.el),b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · roll the die')}
   function roll(){if(busy||over)return;busy=true;const who=cur,d=1+Math.floor(Math.random()*6);die.roll(d,()=>later(()=>go(who,d),250))}
   function go(who,d){const from=pos[who];let to=from+d,steps=[];
-   if(to>100&&o.exact===false)to=100;
+   if(to>100)to=100;/* reaching or passing 100 wins: no exact roll needed */
    if(to>100){for(let i=from+1;i<=100;i++)steps.push(i);for(let i=99;i>=200-to;i--)steps.push(i);to=200-to}else for(let i=from+1;i<=to;i++)steps.push(i);
    F.status.replaceChildren(whoSpan(ps[who]),' rolled ',h('strong',null,d));last=ps[who].name+' rolled '+d;
    pos[who]=to;const stepMs=230;tk.hop(who,steps.map((sq,k)=>k===steps.length-1?restPt(who,sq):C(sq)),stepMs);steps.forEach((sq,k)=>later(()=>boing(k),stepMs*k));
