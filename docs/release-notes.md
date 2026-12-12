@@ -1,4 +1,8 @@
-**What's new in 1.15**
+**What's new in 1.16**: Snakes & Ladders
+- New setting, **Rolling a 6**: choose "Roll again" and a 6 gives that player another roll (a "Bonus roll!" note says so). The default is the usual one roll per turn.
+- Easier-to-see pieces: they're bigger, have a white outline, sit on top of every snake and ladder, spread out more when they share a square, and the current player's piece has a glowing ring.
+
+**1.15**
 - **Snakes & Ladders**: you win as soon as you reach or pass square 100. No exact roll needed, so the "Finishing" option is gone.
 - **Updates on the TV**: the update box now warns that Android's install screen starts on Cancel (press ◀ then OK), and that the app closes when the update is done, so just open it again.
 

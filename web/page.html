@@ -335,6 +335,7 @@ a.btn{text-decoration:none}
 .t3-sh{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(40,10,40,.38),rgba(40,10,40,0));transform:translateZ(.6px)}
 .t3 .tok-in>ellipse:first-of-type{display:none}
 .t3-tag{margin-bottom:.15em;font-weight:800;color:#fff;border-radius:99px;padding:.1em .6em;white-space:nowrap;box-shadow:0 .1em .3em rgba(0,0,0,.3)}
+.tok.halo .tok-in>circle:nth-of-type(2){stroke:#fff;stroke-width:.75px;paint-order:stroke}
 .tok.me .ring{display:block;animation:ringPulse .8s ease-in-out infinite alternate}
 .btn.turnb{font-size:.95rem;padding:.2rem .9rem;line-height:1.3}
 .tok.sel .ring{display:block;animation:ringPulse .8s ease-in-out infinite alternate}
@@ -1267,8 +1268,8 @@ const SNAKE_COL=['#5fdc8b','#ff7ac6','#ff9f43','#b48cff','#4fb3ff','#ffd84d','#2
 const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_SNAKES,
  blurb:'Roll the die and race to square 100. Climb the ladders, but slither back down if you land on a snake!',
  rules:['Press OK to roll, and your piece hops that many squares.','Land at the foot of a ladder to climb up it. Land on a snake’s head and slide down to its tail.','First to reach square 100 wins. You don’t need an exact roll: going past 100 counts.'],
- options:()=>[],
- play(o){const ps=roster(),n=ps.length,pos=ps.map(()=>0);let cur=0,busy=false,over=false,last='';
+ options:()=>[{key:'six',label:'Rolling a 6',values:[false,true],labels:['Turn passes as usual','Roll again'],def:0}],
+ play(o){const ps=roster(),n=ps.length,pos=ps.map(()=>0);let cur=0,busy=false,over=false,last='',lastD=0;
   const F=frame('Snakes & Ladders',[['OK','Roll'],['BACK','Menu']]);
   const map=h('div',{class:'isle-map'}),panel=h('div',{class:'isle-panel'}),list=h('div',{class:'plist-box'});
   F.body.append(h('div',{class:'isle bg'+(n>5?' many':'')},map,h('div',{class:'isle-side'},panel,list)));
@@ -1330,13 +1331,13 @@ const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_
   o2+=bfly('bfly b1','#ff9f43')+bfly('bfly b2','#b48cff');
   {const [x,y]=C(100);for(let k=0;k<5;k++){const an=k/5*Math.PI*2,px=x+Math.cos(an)*4.2,py=y+Math.sin(an)*3.8;o2+='<path class="twinkle" style="animation-delay:-'+(k*.5).toFixed(1)+'s" d="M'+px.toFixed(1)+' '+(py-1).toFixed(1)+'L'+(px+.28).toFixed(1)+' '+(py-.28).toFixed(1)+' '+(px+1).toFixed(1)+' '+py.toFixed(1)+' '+(px+.28).toFixed(1)+' '+(py+.28).toFixed(1)+' '+px.toFixed(1)+' '+(py+1).toFixed(1)+' '+(px-.28).toFixed(1)+' '+(py+.28).toFixed(1)+' '+(px-1).toFixed(1)+' '+py.toFixed(1)+' '+(px-.28).toFixed(1)+' '+(py-.28).toFixed(1)+'Z" fill="#fff6c9" stroke="#c98a0c" stroke-width=".15"/>'}}
   o2+='</g></svg>';
-  map.innerHTML=s+o2;const tk=pieceLayer(map.firstChild,ps.map(p=>p.color),2.3);const die=dieBox();
-  const restPt=(k,sq)=>{const others=pos.filter((p,j)=>j!==k&&p===sq).length,o=spread(others,others+1,2.5),b=C(sq);return [b[0]+o[0],b[1]+o[1]]};
-  function place(){const g={};pos.forEach((p,k)=>{(g[p]=g[p]||[]).push(k)});for(const p in g)g[p].forEach((k,j)=>{const b=C(+p),o=spread(j,g[p].length,2.5);tk.set(k,b[0]+o[0],b[1]+o[1])})}
+  map.innerHTML=s+o2;/* pieces go on the very top layer (above snake heads and scenery), a bit bigger, with a white halo */const tk=pieceLayer(map.querySelector('svg.amb')||map.firstChild,ps.map(p=>p.color),2.7);tk.els.forEach(e=>e.classList.add('halo'));const die=dieBox();
+  const restPt=(k,sq)=>{const others=pos.filter((p,j)=>j!==k&&p===sq).length,o=spread(others,others+1,3),b=C(sq);return [b[0]+o[0],b[1]+o[1]]};
+  function place(){const g={};pos.forEach((p,k)=>{(g[p]=g[p]||[]).push(k)});for(const p in g)g[p].forEach((k,j)=>{const b=C(+p),o=spread(j,g[p].length,3);tk.set(k,b[0]+o[0],b[1]+o[1])})}
   function roster2(){plist(list,ps.map((p,k)=>({name:p.name,color:p.color,on:k===cur&&!over,value:pos[k]===0?'Start':'Square '+pos[k]})))}
-  function turn(){if(over)return;busy=false;roster2();const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],last),h('div',{class:'die-row'},die.el),b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · roll the die')}
+  function turn(){if(over)return;busy=false;roster2();ps.forEach((p,k)=>tk.cls(k,'me',k===cur));tk.front(cur);const b=btn('Roll the die',roll,'btn primary big',true);panel.replaceChildren(turnHead(ps[cur],last),h('div',{class:'die-row'},die.el),b);setFocus(b);F.status.replaceChildren(whoSpan(ps[cur]),'’s turn · roll the die')}
   function roll(){if(busy||over)return;busy=true;const who=cur,d=1+Math.floor(Math.random()*6);die.roll(d,()=>later(()=>go(who,d),250))}
-  function go(who,d){const from=pos[who];let to=from+d,steps=[];
+  function go(who,d){lastD=d;const from=pos[who];let to=from+d,steps=[];
    if(to>100)to=100;/* reaching or passing 100 wins: no exact roll needed */
    if(to>100){for(let i=from+1;i<=100;i++)steps.push(i);for(let i=99;i>=200-to;i--)steps.push(i);to=200-to}else for(let i=from+1;i<=to;i++)steps.push(i);
    F.status.replaceChildren(whoSpan(ps[who]),' rolled ',h('strong',null,d));last=ps[who].name+' rolled '+d;
@@ -1350,8 +1351,8 @@ const snakes={id:'snakes',name:'Snakes & Ladders',meta:'2–10 players',art:ART_
    if(SL_SNAKES[p]){const to=SL_SNAKES[p];pos[who]=to;whee(false);F.status.replaceChildren(whoSpan(ps[who]),h('strong',{class:'bad'},' slid down a snake to '+to+'!'));last=ps[who].name+' slid down to '+to;
     const pts=snakePts[p].slice(0,-1).concat([restPt(who,to)]);tk.glide(who,pts,1300,'wiggle');later(()=>{place();next()},1450);return}
    place();next()}
-  function next(){cur=(cur+1)%n;turn()}
-  return {render(r){r.append(F.root);place();turn()},onBack:confirmQuit,_debug:()=>({pos,cur,busy,over})}}};
+  function next(){if(o.six&&lastD===6&&!over){lastD=0;last='Bonus roll! '+ps[cur].name+' rolled a 6.';sfx.good();turn();F.status.replaceChildren(whoSpan(ps[cur]),h('strong',null,' rolled a 6: roll again!'));return}cur=(cur+1)%n;turn()}
+  return {render(r){r.append(F.root);place();turn()},onBack:confirmQuit,_debug:()=>({pos,cur,busy,over,last})}}};
 
 /* ---- Ludo ---- */
 const LUDO_COL=['#ff6b5e','#3cc47c','#ffc93c','#4f9dff'],LUDO_NAME=['Red','Green','Yellow','Blue'];
