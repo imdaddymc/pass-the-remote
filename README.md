@@ -2,7 +2,7 @@
 
 ![Pass the Remote](docs/banner.png)
 
-Game night on one TV with one remote. Eleven turn-based party games for 2 to 10 players, played with only the arrow keys, OK and Back. It works fully offline.
+Game night on one TV with one remote. Twelve turn-based party games for 2 to 10 players, played with only the arrow keys, OK and Back. It works fully offline.
 
 ![Home screen](docs/home.png)
 
@@ -25,6 +25,7 @@ Game night on one TV with one remote. Eleven turn-based party games for 2 to 10 
 | Sprinkle Dash | 2–10 | Candy-trail race: draw color cards, hop to Cupcake Summit; no reading needed |
 | Snakes & Ladders | 2–10 | Roll, climb ladders, slide down snakes, first to 100 |
 | Ludo | 2–10 | Race four pieces home; color teams for 5+ players |
+| Tambola | 2–10 | Number calling with 3×9 tickets: Early Five, three lines, Full House |
 
 The two-player games use **winner stays on** with 3 or more players: two people face off, the winner stays, and the next challenger steps up. Head-to-head mode is also available.
 

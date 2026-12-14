@@ -1,4 +1,8 @@
-**What's new in 1.16**: Snakes & Ladders
+**What's new in 1.17**: Tambola
+- **New game, Tambola**: every player gets a real 3×9 ticket with 15 numbers. Call numbers 1 to 90 (press OK for each one, or let it call automatically every 6 or 4 seconds). Tickets are marked for you. Prizes: Early Five (1 pt), Top, Middle and Bottom Line (2 pts each) and Full House (5 pts), or play for Full House only. Players who finish on the same number share the prize.
+- The home screen holds all twelve games; "Surprise me" is now a button at the top.
+
+**1.16**: Snakes & Ladders
 - New setting, **Rolling a 6**: choose "Roll again" and a 6 gives that player another roll (a "Bonus roll!" note says so). The default is the usual one roll per turn.
 - Easier-to-see pieces: they're bigger, have a white outline, sit on top of every snake and ladder, spread out more when they share a square, and the current player's piece has a glowing ring.
 
